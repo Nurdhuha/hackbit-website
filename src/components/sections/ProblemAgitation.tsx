@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import { motion, useScroll, useTransform, MotionValue, useSpring } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
-import { studioData } from "@/config/studio-data";
+import { useLocale } from "@/context/LocaleContext";
 import { AlertTriangle, TrendingDown, Zap, ArrowRight, Clock } from "lucide-react";
 
 // ─── Theme ───────────────────────────────────────────────────────────────────
@@ -32,8 +32,7 @@ const themeConfig = {
     },
 };
 
-const chapters = studioData.problem.chapters;
-const TOTAL = chapters.length;
+const TOTAL = 3;
 
 // ─── Progress Dot (Point 6: Enlarged with Labels) ────────────────────────────
 function ProgressDot({ scrollYProgress, index, theme, label }: {
@@ -70,8 +69,11 @@ function MobileProgressBar({ scrollYProgress }: { scrollYProgress: MotionValue<n
 
 // ─── Story Slide Item ────────────────────────────────────────────────────────
 function StorySlideItem({ chapter, index, scrollYProgress }: {
-    chapter: typeof chapters[0], index: number, scrollYProgress: MotionValue<number>
+    chapter: { id: string; label: string; theme: keyof typeof themeConfig; title: string; sub: string };
+    index: number;
+    scrollYProgress: MotionValue<number>;
 }) {
+    const { dict } = useLocale();
     const cfg = themeConfig[chapter.theme];
     const Icon = cfg.icon;
     const start = index / TOTAL;
@@ -105,7 +107,7 @@ function StorySlideItem({ chapter, index, scrollYProgress }: {
             {isLast && (
                 <div className="pointer-events-auto">
                     <Button href="#pricing" variant="primary" className="w-fit bg-brand-green! text-black! border-none! font-bold group">
-                        Lihat Penawaran
+                        {dict.problem.ctaButton}
                         <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
                 </div>
@@ -238,11 +240,12 @@ function RevenueDropVisual({ scrollYProgress, index }: { scrollYProgress: Motion
 
 // Comparison Table — with animated progress bars
 function ComparisonTable({ scrollYProgress, index }: { scrollYProgress: MotionValue<number>, index: number }) {
+    const { dict } = useLocale();
     return (
         <div className="bg-neutral-900/60 backdrop-blur-lg rounded-2xl sm:rounded-2xl p-4 sm:p-8 border border-neutral-800 shadow-2xl w-full max-w-[240px] sm:max-w-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 mb-4 sm:mb-6">Efisiensi Operasional</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 mb-4 sm:mb-6">{dict.problem.comparisonTitle}</p>
             <div className="space-y-4 sm:space-y-5">
-                {studioData.problem.comparison.map((item, idx) => {
+                {dict.problem.comparison.map((item, idx) => {
                     const isGood = item.color.includes("green");
                     const targetWidth = isGood ? 95 : 30;
                     return (
@@ -295,6 +298,8 @@ function DynamicBackground({ scrollYProgress }: { scrollYProgress: MotionValue<n
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 export default function ProblemAgitation() {
+    const { dict } = useLocale();
+    const chapters = dict.problem.chapters;
     const containerRef = useRef<HTMLDivElement>(null);
     const [mounted, setMounted] = useState(false);
 

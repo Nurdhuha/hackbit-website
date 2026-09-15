@@ -1,6 +1,8 @@
+"use client";
+
 import { Check, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { studioData } from "@/config/studio-data";
+import { useLocale } from "@/context/LocaleContext";
 
 interface PricingCardProps {
     name: string;
@@ -14,6 +16,14 @@ interface PricingCardProps {
 }
 
 export default function PricingCard({ name, price, originalPrice, description, features, highlight, badge, isPromo }: PricingCardProps) {
+    const { dict, locale } = useLocale();
+
+    const waText = locale === "en"
+        ? `Hello Hackbit Studio, I am interested in consulting regarding the ${name} solution.`
+        : `Halo Hackbit Studio, saya tertarik untuk konsultasi mengenai solusi ${name}.`;
+
+    const buttonLabel = locale === "en" ? `Select ${name}` : `Pilih ${name}`;
+
     return (
         <div className={`relative flex flex-col p-5 sm:p-8 rounded-2xl sm:rounded-3xl border transition-all duration-500 ${highlight
             ? "bg-gradient-to-b from-neutral-900 to-neutral-950 border-brand-green/30 shadow-[0_0_40px_rgba(118,253,15,0.1)] sm:scale-105 z-10"
@@ -67,11 +77,11 @@ export default function PricingCard({ name, price, originalPrice, description, f
             </ul>
 
             <Button
-                href={`https://wa.me/${studioData.global.whatsappNumber}?text=Halo%20Hackbit%20Studio,%20saya%20tertarik%20untuk%20konsultasi%20mengenai%20paket%20${name}%20yang%20ada%20di%20website.`}
+                href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(waText)}`}
                 variant={highlight ? "primary" : "outline"}
                 className={`w-full justify-center text-sm ${highlight ? "bg-brand-green! text-black! font-bold!" : ""}`}
             >
-                Pilih {name}
+                {buttonLabel}
             </Button>
         </div>
     );

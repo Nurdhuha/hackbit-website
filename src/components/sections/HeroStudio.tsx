@@ -4,10 +4,11 @@ import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import FadeIn from "@/components/ui/FadeIn";
 import HeroMockup from "@/components/sections/HeroMockup";
-import { studioData } from "@/config/studio-data";
+import { useLocale } from "@/context/LocaleContext";
 import { motion } from "framer-motion";
 
 export default function HeroStudio() {
+    const { dict } = useLocale();
 
     // Stagger animation for text
     const containerVariants = {
@@ -53,27 +54,40 @@ export default function HeroStudio() {
                                 animate="visible"
                             >
                                 {/* Parsing the headline to animate words */}
-                                {studioData.hero.headline.split(" ").map((word, i) => (
-                                    <span key={i} className="inline-block mr-3">
-                                        {word.split("").map((char, j) => (
-                                            <motion.span key={j} variants={letterVariants} className={word === "Otomatiskan" || word === "Lipatgandakan" || word === "Efisiensi." ? "text-brand-green" : ""}>
-                                                {char}
-                                            </motion.span>
-                                        ))}
-                                    </span>
-                                ))}
+                                {dict.hero.headline.split(" ").map((word, i) => {
+                                    const isHighlighted = dict.hero.highlightWords.some(
+                                        (hw) => word.toLowerCase().includes(hw.toLowerCase().replace(/[^a-zA-Z]/g, ""))
+                                    );
+                                    return (
+                                        <span key={i} className="inline-block mr-3">
+                                            {word.split("").map((char, j) => (
+                                                <motion.span
+                                                    key={j}
+                                                    variants={letterVariants}
+                                                    className={isHighlighted ? "text-brand-green" : ""}
+                                                >
+                                                    {char}
+                                                </motion.span>
+                                            ))}
+                                        </span>
+                                    );
+                                })}
                             </motion.h1>
 
                             <p className="text-base sm:text-lg text-neutral-400 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                                {studioData.hero.subheadline}
+                                {dict.hero.subheadline}
                             </p>
 
                             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                                <Button href={`https://wa.me/${studioData.global.whatsappNumber}`} variant="primary" className="w-full max-w-xs sm:max-w-none sm:w-auto bg-brand-green! text-black! hover:bg-brand-green/90! font-bold border-none text-glow">
-                                    {studioData.global.ctas.consultation}
+                                <Button
+                                    href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}
+                                    variant="primary"
+                                    className="w-full max-w-xs sm:max-w-none sm:w-auto bg-brand-green! text-black! hover:bg-brand-green/90! font-bold border-none text-glow"
+                                >
+                                    {dict.global.ctas.consultation}
                                 </Button>
                                 <Button href="#automation" variant="outline" className="w-full max-w-xs sm:max-w-none sm:w-auto border-neutral-800 hover:border-brand-green hover:text-brand-green">
-                                    {studioData.global.ctas.liveDemo}
+                                    {dict.global.ctas.liveDemo}
                                 </Button>
                             </div>
                         </FadeIn>

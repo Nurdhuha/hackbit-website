@@ -3,9 +3,11 @@
 import { useRef, useEffect, useState } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import Container from "@/components/ui/Container";
+import { useLocale } from "@/context/LocaleContext";
 import { Bot, Database, Zap, FileSpreadsheet, MessageSquare, Mail, LineChart, FileText, Bell } from "lucide-react";
 
 export default function AutomationExplanation() {
+    const { dict } = useLocale();
     const containerRef = useRef<HTMLDivElement>(null);
     const [mounted, setMounted] = useState(false);
 
@@ -61,11 +63,12 @@ export default function AutomationExplanation() {
                         <Container className="relative z-10 w-full">
                             <div className="text-center max-w-3xl mx-auto mb-6 md:mb-20">
                                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2 sm:mb-6">
-                                    Bagaimana <span className="text-brand-green">Automasi</span> Bekerja?
+                                    {dict.automation.titlePrefix}
+                                    <span className="text-brand-green">{dict.automation.titleHighlight}</span>
+                                    {dict.automation.titleSuffix}
                                 </h2>
                                 <p className="text-neutral-400 text-sm sm:text-lg lg:text-xl">
-                                    Kami menghubungkan berbagai platform dan aplikasi yang Anda gunakan, 
-                                    membangun jembatan pintar di tengahnya, dan membiarkan sistem bekerja secara independen 24/7.
+                                    {dict.automation.description}
                                 </p>
                             </div>
 
@@ -78,20 +81,26 @@ export default function AutomationExplanation() {
                                 >
                                     <div className="bg-neutral-900/80 border border-neutral-800 p-3 sm:p-6 rounded-2xl backdrop-blur-md shadow-xl relative z-20">
                                         <h3 className="text-white font-bold mb-2 sm:mb-4 flex items-center justify-center gap-2 text-sm sm:text-base">
-                                            <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" /> Sumber Data (Input)
+                                            <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" /> {dict.automation.stage1Title}
                                         </h3>
                                         <div className="flex flex-col gap-1.5 sm:gap-3">
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 p-2 sm:p-3 rounded-lg border border-neutral-800/50">
                                                 <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 text-green-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">WhatsApp & Chat</span>
+                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                                    {dict.automation.stage1Items[0]?.name || "WhatsApp & Chat"}
+                                                </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 p-2 sm:p-3 rounded-lg border border-neutral-800/50">
                                                 <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">Google Sheets</span>
+                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                                    {dict.automation.stage1Items[1]?.name || "Google Sheets"}
+                                                </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 p-2 sm:p-3 rounded-lg border border-neutral-800/50">
                                                 <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">Email & Web Forms</span>
+                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                                    {dict.automation.stage1Items[2]?.name || "Email & Web Forms"}
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -138,8 +147,8 @@ export default function AutomationExplanation() {
                                         </div>
                                     </div>
                                     <div className="text-center mt-3 sm:mt-4">
-                                        <h3 className="text-white font-bold text-sm sm:text-base">Automation Engine</h3>
-                                        <p className="text-[10px] sm:text-xs text-brand-green mt-1">24/7 AI Processing</p>
+                                        <h3 className="text-white font-bold text-sm sm:text-base">{dict.automation.stage2Title}</h3>
+                                        <p className="text-[10px] sm:text-xs text-brand-green mt-1">{dict.automation.stage2Subtitle}</p>
                                     </div>
                                 </motion.div>
 
@@ -171,20 +180,26 @@ export default function AutomationExplanation() {
                                 >
                                     <div className="bg-neutral-900/80 border border-neutral-800 p-3 sm:p-6 rounded-2xl backdrop-blur-md shadow-xl relative z-20">
                                         <h3 className="text-white font-bold mb-2 sm:mb-4 flex items-center justify-center gap-2 text-sm sm:text-base">
-                                            <Database className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" /> Hasil Akhir (Output)
+                                            <Database className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" /> {dict.automation.stage3Title}
                                         </h3>
                                         <div className="flex flex-col gap-1.5 sm:gap-3">
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 p-2 sm:p-3 rounded-lg border border-neutral-800/50">
                                                 <LineChart className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">Dashboard Real-time</span>
+                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                                    {dict.automation.stage3Items[0]?.name || "Dashboard Real-time"}
+                                                </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 p-2 sm:p-3 rounded-lg border border-neutral-800/50">
                                                 <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">Notifikasi Otomatis</span>
+                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                                    {dict.automation.stage3Items[1]?.name || "Notifikasi Otomatis"}
+                                                </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 p-2 sm:p-3 rounded-lg border border-neutral-800/50">
                                                 <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">Generate Invoice</span>
+                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                                    {dict.automation.stage3Items[2]?.name || "Generate Invoice"}
+                                                </span>
                                             </div>
                                         </div>
                                     </div>

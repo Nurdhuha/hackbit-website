@@ -4,22 +4,23 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import Container from "@/components/ui/Container";
-import { studioData } from "@/config/studio-data";
+import { useLocale } from "@/context/LocaleContext";
 
 export default function FAQ() {
+    const { dict, locale } = useLocale();
     const [isExpanded, setIsExpanded] = useState(false);
     const initialFAQCount = 4;
-    const hasMore = studioData.faq.length > initialFAQCount;
-    const visibleFaqs = isExpanded ? studioData.faq : studioData.faq.slice(0, initialFAQCount);
+    const hasMore = dict.faq.items.length > initialFAQCount;
+    const visibleFaqs = isExpanded ? dict.faq.items : dict.faq.items.slice(0, initialFAQCount);
 
     return (
         <section id="faq" className="py-24 bg-black">
             <Container>
                 <div className="grid lg:grid-cols-12 gap-12">
                     <div className="lg:col-span-4">
-                        <h2 className="text-3xl font-bold text-white mb-4">Frequently Asked Questions</h2>
+                        <h2 className="text-3xl font-bold text-white mb-4">{dict.faq.headerTitle}</h2>
                         <p className="text-neutral-400">
-                            Masih ragu? Berikut jawaban untuk pertanyaan yang sering diajukan klien kami.
+                            {dict.faq.headerSubtitle}
                         </p>
                     </div>
 
@@ -62,7 +63,11 @@ export default function FAQ() {
                                 <button
                                     onClick={() => setIsExpanded(!isExpanded)}
                                     className="flex items-center justify-center w-12 h-12 rounded-full border border-neutral-800 bg-black text-white hover:bg-neutral-900 hover:border-neutral-700 transition-all group shadow-2xl"
-                                    aria-label={isExpanded ? "Tampilkan Lebih Sedikit" : "Tampilkan Semua FAQ"}
+                                    aria-label={
+                                        locale === "en"
+                                            ? isExpanded ? "Show Less" : "Show All FAQs"
+                                            : isExpanded ? "Tampilkan Lebih Sedikit" : "Tampilkan Semua FAQ"
+                                    }
                                 >
                                     {isExpanded ? (
                                         <ChevronUp className="w-6 h-6 text-brand-green group-hover:-translate-y-1 transition-transform" />

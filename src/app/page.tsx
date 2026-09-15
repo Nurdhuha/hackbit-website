@@ -1,42 +1,42 @@
-import Navbar from "@/components/sections/Navbar";
-import HeroStudio from "@/components/sections/HeroStudio";
-import ProblemAgitation from "@/components/sections/ProblemAgitation";
-import AutomationExplanation from "@/components/sections/AutomationExplanation";
-import PricingTables from "@/components/sections/PricingTables";
-import TechStack from "@/components/sections/TechStack";
-import FAQ from "@/components/sections/FAQ";
-import FooterStudio from "@/components/sections/FooterStudio";
-import FloatingWA from "@/components/FloatingWA";
-import { studioData } from "@/config/studio-data";
+import type { Metadata } from "next";
+import HomePage from "@/components/HomePage";
+
+export const metadata: Metadata = {
+    title: "Hackbit Studio - Custom Business Automation",
+    description:
+        "Otomatiskan operasional bisnis Anda dengan AI dan integrasi cerdas. Kami membantu mengubah proses manual berulang menjadi sistem 24/7 yang efisien.",
+    keywords: [
+        "business automation",
+        "jasa automasi bisnis",
+        "ai automation",
+        "hackbit studio",
+        "integrasi sistem",
+        "otomatisasi operasional",
+    ],
+    alternates: {
+        canonical: "https://hackbitstudio.com",
+        languages: {
+            "id-ID": "https://hackbitstudio.com",
+            "en-US": "https://hackbitstudio.com/en",
+        },
+    },
+    openGraph: {
+        title: "Hackbit Studio - Solusi Business Automation",
+        description:
+            "Otomatiskan operasional bisnis Anda dengan AI dan integrasi cerdas. Kami membantu mengubah proses manual berulang menjadi sistem 24/7 yang efisien.",
+        url: "https://hackbitstudio.com/",
+        siteName: "Hackbit Studio",
+        locale: "id_ID",
+        type: "website",
+    },
+    twitter: {
+        card: "summary_large_image",
+        title: "Hackbit Studio - Custom Business Automation",
+        description:
+            "Otomatiskan operasional bisnis Anda dengan AI dan integrasi cerdas. Kami membantu mengubah proses manual berulang menjadi sistem 24/7 yang efisien.",
+    },
+};
 
 export default function Home() {
-  const waNumbers = studioData.global.whatsappNumber ? [studioData.global.whatsappNumber] : [];
-
-  return (
-    <main className="relative min-h-screen bg-black text-white selection:bg-brand-green selection:text-black" style={{ overflowX: "clip" }}>
-      {/* Animated Background Blobs */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-brand-green/10 rounded-full blur-[120px] animate-float pointer-events-none" />
-      <div className="absolute bottom-[10%] right-[-10%] w-[35%] h-[35%] bg-brand-green/5 rounded-full blur-[100px] animate-float-delayed pointer-events-none" />
-      <div className="absolute top-[30%] right-[10%] w-[25%] h-[25%] bg-white/5 rounded-full blur-[80px] animate-float pointer-events-none" />
-
-      <Navbar />
-      <HeroStudio />
-      <TechStack />
-      <ProblemAgitation />
-      <AutomationExplanation />
-      <PricingTables />
-      <FAQ />
-      <FooterStudio />
-
-      {/* Reusing existing FloatingWA but mapping simple data */}
-      <FloatingWA
-        whatsappNumbers={waNumbers}
-        message="Halo Hackbit Studio, saya ingin konsultasi website."
-        features={{
-          enableFloatingWA: true,
-          waRotator: false,
-        }}
-      />
-    </main>
-  );
+    return <HomePage locale="id" />;
 }

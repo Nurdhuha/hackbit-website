@@ -4,9 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle, Instagram } from "lucide-react";
 import Container from "@/components/ui/Container";
-import { studioData } from "@/config/studio-data";
+import { useLocale } from "@/context/LocaleContext";
 
 export default function FooterStudio() {
+    const { dict } = useLocale();
     const currentYear = new Date().getFullYear();
 
     return (
@@ -26,15 +27,15 @@ export default function FooterStudio() {
                             <span>Hackbit<span className="text-brand-green"> Studio</span></span>
                         </Link>
                         <p className="text-neutral-500 text-sm max-w-xs">
-                            Bikin website bisnis super cepat dengan loading di bawah 1 detik.
+                            {dict.footer.tagline}
                         </p>
                     </div>
 
                     {/* Quick Links */}
                     <div>
-                        <h4 className="text-white font-semibold mb-4">Quick Links</h4>
+                        <h4 className="text-white font-semibold mb-4">{dict.footer.quickLinksTitle}</h4>
                         <div className="flex flex-col gap-2">
-                            {studioData.navbar.links.map((link) => (
+                            {dict.navbar.links.map((link) => (
                                 <Link
                                     key={link.href}
                                     href={link.href}
@@ -48,10 +49,10 @@ export default function FooterStudio() {
 
                     {/* Contact */}
                     <div>
-                        <h4 className="text-white font-semibold mb-4">Contact</h4>
+                        <h4 className="text-white font-semibold mb-4">{dict.footer.contactTitle}</h4>
                         <div className="flex flex-col gap-3">
                             <a
-                                href={`https://wa.me/${studioData.global.whatsappNumber}`}
+                                href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-2 text-neutral-500 hover:text-brand-green transition-colors text-sm"
@@ -74,7 +75,7 @@ export default function FooterStudio() {
 
                 {/* Bottom Bar */}
                 <div className="pt-8 border-t border-neutral-900 text-center text-neutral-600 text-sm">
-                    <p>© {currentYear} {studioData.global.brandName}. All rights reserved.</p>
+                    <p>© {currentYear} {dict.global.brandName}. {dict.footer.copyright}</p>
                 </div>
             </Container>
         </footer>

@@ -7,9 +7,11 @@ import { Menu, X } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
-import { studioData } from "@/config/studio-data";
+import { useLocale } from "@/context/LocaleContext";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
 export default function Navbar() {
+    const { dict } = useLocale();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [hidden, setHidden] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
@@ -75,7 +77,7 @@ export default function Navbar() {
 
                     {/* Desktop Nav */}
                     <div className="hidden md:flex items-center gap-8">
-                        {studioData.navbar.links.map((link) => (
+                        {dict.navbar.links.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
@@ -86,25 +88,29 @@ export default function Navbar() {
                         ))}
                     </div>
 
-                    {/* Desktop CTA */}
-                    <div className="hidden sm:flex items-center gap-4">
+                    {/* Desktop CTA & Language Switcher */}
+                    <div className="hidden sm:flex items-center gap-3">
+                        <LanguageSwitcher />
                         <Button
-                            href={`https://wa.me/${studioData.global.whatsappNumber}`}
+                            href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}
                             variant="primary"
                             className="bg-brand-green! text-black! font-bold py-2! h-auto! text-xs"
                         >
-                            {studioData.global.ctas.consultation}
+                            {dict.global.ctas.consultation}
                         </Button>
                     </div>
 
                     {/* Mobile Menu Toggle */}
-                    <button
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        className="md:hidden p-2 text-white hover:bg-neutral-800 rounded-lg transition-colors"
-                        aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                    >
-                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                    </button>
+                    <div className="flex sm:hidden items-center gap-2">
+                        <LanguageSwitcher />
+                        <button
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            className="p-2 text-white hover:bg-neutral-800 rounded-lg transition-colors"
+                            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                        >
+                            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Mobile Menu */}
@@ -115,7 +121,7 @@ export default function Navbar() {
                         className="md:hidden py-4 border-t border-neutral-800"
                     >
                         <div className="flex flex-col gap-2">
-                            {studioData.navbar.links.map((link) => (
+                            {dict.navbar.links.map((link) => (
                                 <Link
                                     key={link.href}
                                     href={link.href}
@@ -125,12 +131,15 @@ export default function Navbar() {
                                     {link.label}
                                 </Link>
                             ))}
+                            <div className="pt-2">
+                                <LanguageSwitcher variant="drawer" />
+                            </div>
                             <Button
-                                href={`https://wa.me/${studioData.global.whatsappNumber}`}
+                                href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}
                                 variant="primary"
-                                className="mt-4 bg-brand-green! text-black! font-bold"
+                                className="mt-3 bg-brand-green! text-black! font-bold"
                             >
-                                {studioData.global.ctas.consultation}
+                                {dict.global.ctas.consultation}
                             </Button>
                         </div>
                     </motion.div>
