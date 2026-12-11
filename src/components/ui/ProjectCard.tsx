@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 
 interface ProjectCardProps {
@@ -25,12 +26,14 @@ export default function ProjectCard({ title, description, image, demoUrl, featur
                 </div>
 
                 {/* Screenshot — subtle zoom on hover */}
-                <div className="pt-7 h-full bg-neutral-950 overflow-hidden">
+                <div className="relative pt-7 h-full bg-neutral-950 overflow-hidden">
                     {image ? (
-                        <img
+                        <Image
                             src={image}
                             alt={title}
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center text-neutral-700 font-bold text-4xl select-none">

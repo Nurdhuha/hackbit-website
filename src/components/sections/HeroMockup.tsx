@@ -1,12 +1,28 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Zap, Bot, Clock, CheckCircle2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { motion, useMotionValue, useSpring, useTransform, animate, MotionValue } from "framer-motion";
+import { Bot, Clock, CheckCircle2 } from "lucide-react";
 
-// Animated circular progress meter
+// Animated circular progress meter with synchronized numeric count-up
 function EfficiencyMeter() {
     const radius = 36;
     const circumference = 2 * Math.PI * radius;
+    const [displayValue, setDisplayValue] = useState("99.9");
+
+    useEffect(() => {
+        const controls = animate(0, 99.9, {
+            duration: 1.8,
+            delay: 0.45,
+            ease: [0.22, 1, 0.36, 1],
+            onUpdate: (latest) => {
+                setDisplayValue(latest.toFixed(1));
+            },
+        });
+        return () => controls.stop();
+    }, []);
+
+    const [whole, decimal] = displayValue.split(".");
 
     return (
         <div className="flex flex-col items-center gap-1">
@@ -16,7 +32,9 @@ function EfficiencyMeter() {
                     <circle cx="40" cy="40" r={radius} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
                     {/* Animated arc */}
                     <motion.circle
-                        cx="40" cy="40" r={radius}
+                        cx="40"
+                        cy="40"
+                        r={radius}
                         fill="none"
                         stroke="url(#meterGradient)"
                         strokeWidth="6"
@@ -24,7 +42,7 @@ function EfficiencyMeter() {
                         strokeDasharray={circumference}
                         initial={{ strokeDashoffset: circumference }}
                         animate={{ strokeDashoffset: 0 }}
-                        transition={{ duration: 2, delay: 0.8, ease: "easeOut" }}
+                        transition={{ duration: 1.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
                     />
                     <defs>
                         <linearGradient id="meterGradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -34,28 +52,19 @@ function EfficiencyMeter() {
                     </defs>
                 </svg>
                 {/* Counter in center */}
-                <motion.div
-                    className="absolute inset-0 flex items-center justify-center flex-col"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1, duration: 0.5 }}
-                >
-                    <motion.span
-                        className="text-2xl font-bold text-white font-mono leading-none"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 1.2 }}
-                    >
-                        99<span className="text-sm">.9</span>
-                    </motion.span>
+                <div className="absolute inset-0 flex items-center justify-center flex-col">
+                    <span className="text-2xl font-bold text-white font-mono leading-none tabular-nums">
+                        {whole}
+                        <span className="text-sm">.{decimal}</span>
+                    </span>
                     <span className="text-[8px] text-brand-green font-bold">%</span>
-                </motion.div>
+                </div>
             </div>
             <motion.span
                 className="text-[10px] text-neutral-500 font-mono uppercase tracking-wider"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 1.5 }}
+                transition={{ delay: 0.9 }}
             >
                 Efficiency
             </motion.span>
@@ -75,21 +84,21 @@ function AutomationBars() {
         <div className="flex flex-col gap-2.5 flex-1">
             {automationMetrics.map((metric, i) => (
                 <div key={metric.label} className="flex items-center gap-2">
-                    <span className="text-[10px] text-neutral-500 font-mono w-8 shrink-0">{metric.label}</span>
+                    <span className="text-[10px] text-neutral-500 font-mono w-10 shrink-0">{metric.label}</span>
                     <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
                         <motion.div
                             className="h-full rounded-full"
                             style={{ background: metric.color }}
                             initial={{ width: "0%" }}
                             animate={{ width: `${Math.min(metric.value * 100, 100)}%` }}
-                            transition={{ duration: 1.2, delay: 1 + i * 0.2, ease: "easeOut" }}
+                            transition={{ duration: 1.0, delay: 0.65 + i * 0.16, ease: [0.22, 1, 0.36, 1] }}
                         />
                     </div>
                     <motion.span
-                        className="text-[10px] text-white font-mono w-8 text-right shrink-0"
+                        className="text-[10px] text-white font-mono w-10 text-right shrink-0 tabular-nums"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        transition={{ delay: 1.3 + i * 0.2 }}
+                        transition={{ delay: 0.85 + i * 0.16 }}
                     >
                         {metric.time}
                     </motion.span>
@@ -99,7 +108,7 @@ function AutomationBars() {
     );
 }
 
-// Code typing animation
+// Code typing animation with active line execution cycle
 const codeLines = [
     { code: "const task = ", highlight: "onNewLead", rest: "(wa);" },
     { code: "task.", highlight: "process", rest: "(withAI);" },
@@ -107,31 +116,47 @@ const codeLines = [
 ];
 
 function WorkflowSnippet() {
+    const [activeLine, setActiveLine] = useState(0);
+
+    useEffect(() => {
+        const interval = window.setInterval(() => {
+            setActiveLine((prev) => (prev + 1) % codeLines.length);
+        }, 1800);
+        return () => window.clearInterval(interval);
+    }, []);
+
     return (
         <div className="bg-black/60 rounded-lg p-3 border border-white/5 font-mono text-[10px] leading-relaxed">
             <div className="flex items-center gap-1.5 mb-2">
                 <div className="w-2 h-2 rounded-full bg-red-500/80" />
                 <div className="w-2 h-2 rounded-full bg-yellow-500/80" />
                 <div className="w-2 h-2 rounded-full bg-green-500/80" />
-                <span className="text-neutral-600 ml-1">workflow.ts</span>
+                <span className="text-neutral-500 ml-1">workflow.ts</span>
             </div>
-            {codeLines.map((line, i) => (
-                <motion.div
-                    key={i}
-                    className="flex"
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 2 + i * 0.4, duration: 0.5 }}
-                >
-                    <span className="text-neutral-600 mr-2 select-none">{i + 1}</span>
-                    <span className="text-neutral-400">{line.code}</span>
-                    <span className="text-brand-green">{line.highlight}</span>
-                    <span className="text-neutral-400">{line.rest}</span>
-                </motion.div>
-            ))}
+            {codeLines.map((line, i) => {
+                const isRunning = activeLine === i;
+                return (
+                    <motion.div
+                        key={i}
+                        className={`flex items-center rounded px-1.5 py-0.5 -mx-1.5 transition-colors duration-300 ${
+                            isRunning ? "bg-brand-green/10" : "bg-transparent"
+                        }`}
+                        initial={{ opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.9 + i * 0.25, duration: 0.4 }}
+                    >
+                        <span className={`mr-2 select-none tabular-nums ${isRunning ? "text-brand-green" : "text-neutral-600"}`}>
+                            {i + 1}
+                        </span>
+                        <span className="text-neutral-400">{line.code}</span>
+                        <span className="text-brand-green">{line.highlight}</span>
+                        <span className="text-neutral-400">{line.rest}</span>
+                    </motion.div>
+                );
+            })}
             {/* Blinking cursor */}
             <motion.div
-                className="inline-block w-1.5 h-3 bg-brand-green/80 ml-4 mt-0.5"
+                className="inline-block w-1.5 h-3 bg-brand-green/80 ml-4 mt-1"
                 animate={{ opacity: [1, 0] }}
                 transition={{ duration: 0.8, repeat: Infinity, repeatType: "loop" }}
             />
@@ -139,7 +164,7 @@ function WorkflowSnippet() {
     );
 }
 
-// Floating badge around mockup
+// Floating badge with subtle counter-parallax depth
 function FloatingBadge({
     icon,
     label,
@@ -148,6 +173,8 @@ function FloatingBadge({
     delay,
     floatDuration,
     floatDistance,
+    parallaxX,
+    parallaxY,
 }: {
     icon: React.ReactNode;
     label: string;
@@ -156,48 +183,86 @@ function FloatingBadge({
     delay: number;
     floatDuration: number;
     floatDistance: number;
+    parallaxX: MotionValue<number>;
+    parallaxY: MotionValue<number>;
 }) {
     return (
         <motion.div
-            className={`absolute bg-neutral-900/90 backdrop-blur-md border border-neutral-700/60 px-3 py-2 rounded-xl shadow-xl z-30 ${className}`}
-            initial={{ opacity: 0, scale: 0.8 }}
+            className={`absolute bg-neutral-900/90 backdrop-blur-md border border-neutral-700/60 hover:border-brand-green/50 px-3 py-2 rounded-xl shadow-xl z-30 transition-colors duration-200 ${className}`}
+            style={{ x: parallaxX, y: parallaxY }}
+            initial={{ opacity: 0, scale: 0.85 }}
             animate={{
                 opacity: 1,
                 scale: 1,
-                y: [0, -floatDistance, 0],
             }}
             transition={{
-                opacity: { delay, duration: 0.5 },
-                scale: { delay, duration: 0.5 },
-                y: { delay: delay + 0.5, duration: floatDuration, repeat: Infinity, ease: "easeInOut" },
+                opacity: { delay, duration: 0.45 },
+                scale: { delay, duration: 0.45, ease: [0.22, 1, 0.36, 1] },
             }}
         >
-            <div className="flex items-center gap-2">
+            <motion.div
+                animate={{ y: [0, -floatDistance, 0] }}
+                transition={{ delay: delay + 0.4, duration: floatDuration, repeat: Infinity, ease: "easeInOut" }}
+                className="flex items-center gap-2"
+            >
                 {icon}
                 <div>
                     <p className="text-[9px] text-neutral-400 leading-none">{label}</p>
-                    <p className="text-sm font-bold text-white leading-tight">{value}</p>
+                    <p className="text-sm font-bold text-white leading-tight tabular-nums">{value}</p>
                 </div>
-            </div>
+            </motion.div>
         </motion.div>
     );
 }
 
 export default function HeroMockup() {
+    // Pointer-tracked 3D spring parallax around resting (-8deg, 4deg) tilt
+    const pointerX = useMotionValue(0);
+    const pointerY = useMotionValue(0);
+
+    const smoothPX = useSpring(pointerX, { stiffness: 160, damping: 24, mass: 0.6 });
+    const smoothPY = useSpring(pointerY, { stiffness: 160, damping: 24, mass: 0.6 });
+
+    const rotateY = useTransform(smoothPX, [-0.5, 0.5], [-12, 4]);
+    const rotateX = useTransform(smoothPY, [-0.5, 0.5], [8, -4]);
+
+    const badgeFarX = useTransform(smoothPX, [-0.5, 0.5], [10, -10]);
+    const badgeFarY = useTransform(smoothPY, [-0.5, 0.5], [8, -8]);
+    const badgeNearX = useTransform(smoothPX, [-0.5, 0.5], [-12, 12]);
+    const badgeNearY = useTransform(smoothPY, [-0.5, 0.5], [-9, 9]);
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        pointerX.set(nx);
+        pointerY.set(ny);
+    };
+
+    const handleMouseLeave = () => {
+        pointerX.set(0);
+        pointerY.set(0);
+    };
+
     return (
-        <div className="flex-1 w-full max-w-xl lg:max-w-none z-10 relative" style={{ perspective: "1200px" }}>
-            {/* 3D Tilted Mockup — hover on desktop, tap on mobile */}
+        <div
+            className="flex-1 w-full max-w-xl lg:max-w-none z-10 relative"
+            style={{ perspective: "1200px" }}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+        >
+            {/* 3D Pointer-Tracked Mockup */}
             <motion.div
                 className="relative group cursor-pointer"
-                initial={{ rotateY: -8, rotateX: 4 }}
-                whileHover={{ rotateY: 0, rotateX: 0 }}
-                whileTap={{ rotateY: 0, rotateX: 0 }}
-                transition={{ type: "spring", stiffness: 80, damping: 20 }}
-                style={{ transformStyle: "preserve-3d" }}
+                style={{
+                    rotateY,
+                    rotateX,
+                    transformStyle: "preserve-3d",
+                }}
             >
-                {/* Main Floating */}
+                {/* Main Gentle Ambient Float */}
                 <motion.div
-                    animate={{ y: [0, -12, 0] }}
+                    animate={{ y: [0, -10, 0] }}
                     transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 >
                     {/* Browser Frame */}
@@ -207,8 +272,8 @@ export default function HeroMockup() {
                             <div className="w-3 h-3 rounded-full bg-red-500" />
                             <div className="w-3 h-3 rounded-full bg-yellow-500" />
                             <div className="w-3 h-3 rounded-full bg-green-500" />
-                            <div className="ml-4 flex-1 h-5 bg-neutral-900 rounded-full flex items-center px-3 text-[10px] text-neutral-500 font-mono">
-                                <span className="text-brand-green mr-1">●</span> hackbit.studio
+                            <div className="ml-4 flex-1 h-5 bg-neutral-900 rounded-full flex items-center px-3 text-[10px] text-neutral-400 font-mono">
+                                <span className="text-brand-green mr-1.5">●</span> hackbitstudio.com
                             </div>
                         </div>
 
@@ -224,7 +289,7 @@ export default function HeroMockup() {
                                     className="flex items-center justify-between"
                                     initial={{ opacity: 0, y: -5 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.5, duration: 0.5 }}
+                                    transition={{ delay: 0.3, duration: 0.4 }}
                                 >
                                     <div className="flex items-center gap-1.5">
                                         <div className="w-4 h-4 rounded-sm bg-brand-green/20 flex items-center justify-center">
@@ -232,13 +297,13 @@ export default function HeroMockup() {
                                         </div>
                                         <span className="text-[10px] text-white font-semibold">Automation Dashboard</span>
                                     </div>
-                                    <div className="flex items-center gap-1">
+                                    <div className="flex items-center gap-1.5">
                                         <motion.div
                                             className="w-1.5 h-1.5 rounded-full bg-brand-green"
                                             animate={{ opacity: [1, 0.3, 1] }}
-                                            transition={{ duration: 2, repeat: Infinity }}
+                                            transition={{ duration: 1.8, repeat: Infinity }}
                                         />
-                                        <span className="text-[9px] text-neutral-500">System Live</span>
+                                        <span className="text-[9px] text-neutral-400 font-mono">System Live</span>
                                     </div>
                                 </motion.div>
 
@@ -252,10 +317,10 @@ export default function HeroMockup() {
                                 <WorkflowSnippet />
                             </div>
 
-                            {/* Scan line — subtle */}
+                            {/* Scan line */}
                             <motion.div
                                 animate={{ top: ["0%", "100%"], opacity: [0.6, 0] }}
-                                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                                transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
                                 className="absolute left-0 right-0 h-px bg-brand-green/60 shadow-[0_0_12px_rgba(57,255,20,0.5)] z-20"
                             />
                         </div>
@@ -263,33 +328,51 @@ export default function HeroMockup() {
                 </motion.div>
             </motion.div>
 
-            {/* Floating Badges */}
+            {/* Floating Badges with Differential Parallax */}
             <FloatingBadge
-                icon={<div className="w-7 h-7 rounded-full bg-brand-green/20 flex items-center justify-center"><Clock className="w-3.5 h-3.5 text-brand-green" /></div>}
+                icon={
+                    <div className="w-7 h-7 rounded-full bg-brand-green/20 flex items-center justify-center">
+                        <Clock className="w-3.5 h-3.5 text-brand-green" />
+                    </div>
+                }
                 label="Active"
                 value="24/7/365"
                 className="-bottom-4 -left-4 sm:-bottom-6 sm:-left-6"
-                delay={1.5}
+                delay={0.7}
                 floatDuration={5}
-                floatDistance={10}
+                floatDistance={8}
+                parallaxX={badgeNearX}
+                parallaxY={badgeNearY}
             />
             <FloatingBadge
-                icon={<div className="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center"><Bot className="w-3.5 h-3.5 text-blue-400" /></div>}
+                icon={
+                    <div className="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center">
+                        <Bot className="w-3.5 h-3.5 text-blue-400" />
+                    </div>
+                }
                 label="Automated"
                 value="10k+ Tasks"
                 className="-top-4 -right-2 sm:-top-6 sm:-right-4"
-                delay={2}
+                delay={0.9}
                 floatDuration={6}
-                floatDistance={8}
+                floatDistance={7}
+                parallaxX={badgeFarX}
+                parallaxY={badgeFarY}
             />
             <FloatingBadge
-                icon={<div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /></div>}
+                icon={
+                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    </div>
+                }
                 label="Accuracy"
                 value="99.99%"
                 className="top-1/2 -right-4 sm:-right-8 -translate-y-1/2 hidden sm:flex"
-                delay={2.5}
+                delay={1.1}
                 floatDuration={7}
-                floatDistance={12}
+                floatDistance={10}
+                parallaxX={badgeNearX}
+                parallaxY={badgeFarY}
             />
         </div>
     );

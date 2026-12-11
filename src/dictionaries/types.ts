@@ -26,6 +26,10 @@ export interface StudioDictionary {
             response: string;
         };
     };
+    techStack: {
+        eyebrow: string;
+        subtitle: string;
+    };
     problem: {
         sectionTag: string;
         ctaButton: string;

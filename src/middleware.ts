@@ -1,5 +1,43 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+const LOCALE_COOKIE = "NEXT_LOCALE";
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+function nextWithLocale(request: NextRequest, activeLocale: "id" | "en", persistCookie?: "id" | "en") {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-locale", activeLocale);
+
+    const response = NextResponse.next({
+        request: { headers: requestHeaders },
+    });
+
+    if (persistCookie) {
+        response.cookies.set(LOCALE_COOKIE, persistCookie, {
+            path: "/",
+            maxAge: ONE_YEAR,
+            sameSite: "lax",
+        });
+    }
+
+    return response;
+}
+
+function redirectToEn(request: NextRequest, persistCookie?: "en") {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/en";
+    const response = NextResponse.redirect(redirectUrl);
+
+    if (persistCookie) {
+        response.cookies.set(LOCALE_COOKIE, persistCookie, {
+            path: "/",
+            maxAge: ONE_YEAR,
+            sameSite: "lax",
+        });
+    }
+
+    return response;
+}
+
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
@@ -13,7 +51,7 @@ export function middleware(request: NextRequest) {
         return NextResponse.next();
     }
 
-    const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
+    const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
     const isEnPath = pathname === "/en" || pathname.startsWith("/en/");
 
     // Allow local dev testing via ?geo=US or ?geo=ID
@@ -29,73 +67,35 @@ export function middleware(request: NextRequest) {
     // 2. Handle visitors who already have a saved preference
     if (cookieLocale === "en") {
         if (!isEnPath && pathname === "/") {
-            const redirectUrl = request.nextUrl.clone();
-            redirectUrl.pathname = "/en";
-            return NextResponse.redirect(redirectUrl);
+            return redirectToEn(request);
         }
-        return NextResponse.next();
+        return nextWithLocale(request, isEnPath ? "en" : "id");
     }
 
     if (cookieLocale === "id") {
-        // If user already preferred Indonesian and lands on /en,
-        // treat as explicit visit to /en and update cookie
+        // Explicit visit to /en updates preference
         if (isEnPath) {
-            const response = NextResponse.next();
-            response.cookies.set("NEXT_LOCALE", "en", {
-                path: "/",
-                maxAge: 60 * 60 * 24 * 365,
-                sameSite: "lax",
-            });
-            return response;
+            return nextWithLocale(request, "en", "en");
         }
-        return NextResponse.next();
+        return nextWithLocale(request, "id");
     }
 
     // 3. First-time visitor (no cookie yet) -> check country origin
     const isOverseas = country.toUpperCase() !== "ID";
 
     if (isOverseas) {
-        // Overseas IP -> English version
         if (!isEnPath && pathname === "/") {
-            const redirectUrl = request.nextUrl.clone();
-            redirectUrl.pathname = "/en";
-            const response = NextResponse.redirect(redirectUrl);
-            response.cookies.set("NEXT_LOCALE", "en", {
-                path: "/",
-                maxAge: 60 * 60 * 24 * 365,
-                sameSite: "lax",
-            });
-            return response;
+            return redirectToEn(request, "en");
         }
-
-        const response = NextResponse.next();
-        response.cookies.set("NEXT_LOCALE", "en", {
-            path: "/",
-            maxAge: 60 * 60 * 24 * 365,
-            sameSite: "lax",
-        });
-        return response;
+        return nextWithLocale(request, isEnPath ? "en" : "id", "en");
     }
 
     // Indonesia IP -> Indonesian version at /
     if (isEnPath) {
-        // Explicitly visited /en
-        const response = NextResponse.next();
-        response.cookies.set("NEXT_LOCALE", "en", {
-            path: "/",
-            maxAge: 60 * 60 * 24 * 365,
-            sameSite: "lax",
-        });
-        return response;
+        return nextWithLocale(request, "en", "en");
     }
 
-    const response = NextResponse.next();
-    response.cookies.set("NEXT_LOCALE", "id", {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-        sameSite: "lax",
-    });
-    return response;
+    return nextWithLocale(request, "id", "id");
 }
 
 export const config = {

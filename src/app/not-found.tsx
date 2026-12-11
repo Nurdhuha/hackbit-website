@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
@@ -20,11 +19,11 @@ export default async function NotFound() {
                             ? "Sorry, the page you are looking for does not exist or has been moved."
                             : "Maaf, halaman yang Anda cari tidak ada atau telah dipindahkan."}
                     </p>
-                    <Link href={isEnglish ? "/en" : "/"}>
-                        <Button variant="primary" className="!bg-brand-green !text-black font-bold">
+                    <div className="pt-2">
+                        <Button href={isEnglish ? "/en" : "/"} variant="primary" className="!bg-brand-green !text-black font-bold">
                             {isEnglish ? "Back to Home" : "Kembali ke Beranda"}
                         </Button>
-                    </Link>
+                    </div>
                 </div>
             </Container>
         </main>

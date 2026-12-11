@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-size-sans);
-  --font-mono: var(--font-size-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
   --color-brand-green: #76fd0f;
   --color-brand-black: #0a0a0a;
@@ -12,28 +12,21 @@
   --color-brand-gray: #262626;
   --color-brand-white: #ffffff;
 
-  --font-geist-sans: "Geist Sans", sans-serif;
-  --font-geist-mono: "Geist Mono", sans-serif;
-
   @keyframes float {
-
     0%,
     100% {
       transform: translateY(0) scale(1);
     }
-
     50% {
       transform: translateY(-20px) scale(1.05);
     }
   }
 
   @keyframes float-delayed {
-
     0%,
     100% {
       transform: translateY(0) scale(1.05);
     }
-
     50% {
       transform: translateY(20px) scale(1);
     }
@@ -64,23 +57,52 @@
 
 html {
   scroll-behavior: smooth;
-  font-size: 16px !important;
-  /* Force base size */
+  font-size: 16px;
   -webkit-text-size-adjust: 100%;
   -moz-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-size: 16px;
-  /* Explicitly set body size */
+  overflow-x: clip;
+}
+
+/* Custom Dark Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #262626 #0a0a0a;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262626;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3a;
 }
 
 /* Utilities */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 .text-glow {
   text-shadow: 0 0 10px rgba(118, 253, 15, 0.5);
 }
@@ -93,7 +115,6 @@ body {
   0% {
     transform: translateY(0);
   }
-
   100% {
     transform: translateY(40px);
   }
@@ -105,7 +126,8 @@ body {
 
 /* Hero Mockup Glow */
 @keyframes mockup-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 15px rgba(118, 253, 15, 0.15), 0 0 30px rgba(118, 253, 15, 0.05);
   }
   50% {
@@ -126,13 +148,21 @@ body {
 
 /* Slow spin for automation engine rings */
 @keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes reverse-spin {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
 .animate-spin-slow {
@@ -141,4 +171,31 @@ body {
 
 .animate-reverse-spin {
   animation: reverse-spin 6s linear infinite;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

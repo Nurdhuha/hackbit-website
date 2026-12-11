@@ -37,6 +37,10 @@ export const enDictionary: StudioDictionary = {
             response: "< 1s Response",
         },
     },
+    techStack: {
+        eyebrow: "Engineered With",
+        subtitle: "Modern Stack Technology",
+    },
     problem: {
         sectionTag: "PROBLEM & SOLUTION",
         ctaButton: "View Pricing",

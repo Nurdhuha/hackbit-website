@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Locale, StudioDictionary, getDictionary } from "@/dictionaries";
 
 interface LocaleContextType {
@@ -20,7 +20,6 @@ export function LocaleProvider({
     children: React.ReactNode;
 }) {
     const router = useRouter();
-    const pathname = usePathname();
     const dict = getDictionary(locale);
 
     const switchLocale = (targetLocale: Locale) => {
@@ -29,12 +28,7 @@ export function LocaleProvider({
         // Set cookie for 1 year
         document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000; SameSite=Lax`;
 
-        // Determine destination route
-        if (targetLocale === "en") {
-            router.push("/en");
-        } else {
-            router.push("/");
-        }
+        router.push(targetLocale === "en" ? "/en" : "/");
     };
 
     return (

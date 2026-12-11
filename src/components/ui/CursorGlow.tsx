@@ -1,36 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 
+const emptySubscribe = () => () => {};
+
+/**
+ * GPU-composited cursor glow using Framer Motion springs with zero React state
+ * re-renders on mousemove.
+ */
 export default function CursorGlow() {
-    const [position, setPosition] = useState({ x: 0, y: 0 });
-    const [mounted, setMounted] = useState(false);
+    const mounted = useSyncExternalStore(
+        emptySubscribe,
+        () => true,
+        () => false
+    );
+
+    const mouseX = useMotionValue(-300);
+    const mouseY = useMotionValue(-300);
+    const opacity = useMotionValue(0);
+
+    const smoothX = useSpring(mouseX, { stiffness: 220, damping: 28, mass: 0.4 });
+    const smoothY = useSpring(mouseY, { stiffness: 220, damping: 28, mass: 0.4 });
+    const smoothOpacity = useSpring(opacity, { stiffness: 200, damping: 25 });
 
     useEffect(() => {
-        setMounted(true);
+        if (!mounted) return;
+        const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!finePointer || reducedMotion) return;
+
         const handleMouseMove = (e: MouseEvent) => {
-            setPosition({ x: e.clientX, y: e.clientY });
+            mouseX.set(e.clientX);
+            mouseY.set(e.clientY);
+            opacity.set(1);
         };
 
-        window.addEventListener("mousemove", handleMouseMove);
-        return () => window.removeEventListener("mousemove", handleMouseMove);
-    }, []);
+        const handleMouseLeave = () => {
+            opacity.set(0);
+        };
+
+        window.addEventListener("mousemove", handleMouseMove, { passive: true });
+        document.addEventListener("mouseleave", handleMouseLeave);
+        return () => {
+            window.removeEventListener("mousemove", handleMouseMove);
+            document.removeEventListener("mouseleave", handleMouseLeave);
+        };
+    }, [mounted, mouseX, mouseY, opacity]);
 
     if (!mounted) return null;
 
     return (
         <div
-            className="pointer-events-none fixed inset-0 z-30 overflow-hidden transition-opacity duration-300 hidden md:block"
+            className="pointer-events-none fixed inset-0 z-30 overflow-hidden hidden md:block"
             aria-hidden="true"
         >
-            <div
-                className="absolute -translate-x-1/2 -translate-y-1/2 bg-brand-green/15 blur-[80px] rounded-full mix-blend-screen"
+            <motion.div
+                className="fixed left-0 top-0 -translate-x-1/2 -translate-y-1/2 bg-brand-green/15 blur-[80px] rounded-full mix-blend-screen"
                 style={{
-                    left: position.x,
-                    top: position.y,
+                    x: smoothX,
+                    y: smoothY,
+                    opacity: smoothOpacity,
                     width: "300px",
                     height: "300px",
-                    willChange: "transform",
+                    willChange: "transform, opacity",
                 }}
             />
         </div>

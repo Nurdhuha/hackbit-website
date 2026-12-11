@@ -7,16 +7,17 @@ import Container from "@/components/ui/Container";
 import { useLocale } from "@/context/LocaleContext";
 
 export default function FooterStudio() {
-    const { dict } = useLocale();
+    const { dict, locale } = useLocale();
     const currentYear = new Date().getFullYear();
+    const homeHref = locale === "en" ? "/en" : "/";
 
     return (
-        <footer className="bg-black border-t border-neutral-900 py-12">
+        <footer className="bg-black border-t border-neutral-900 pt-12 pb-24 sm:pb-12">
             <Container>
                 <div className="grid md:grid-cols-3 gap-8 mb-8">
                     {/* Brand */}
                     <div className="space-y-4">
-                        <Link href="/" className="flex items-center gap-2 font-bold text-xl text-white">
+                        <Link href={homeHref} className="inline-flex items-center gap-2 min-h-[44px] font-bold text-xl text-white">
                             <Image
                                 src="/logo.png"
                                 alt="Hackbit Logo"
@@ -33,13 +34,13 @@ export default function FooterStudio() {
 
                     {/* Quick Links */}
                     <div>
-                        <h4 className="text-white font-semibold mb-4">{dict.footer.quickLinksTitle}</h4>
-                        <div className="flex flex-col gap-2">
+                        <h4 className="text-white font-semibold mb-3">{dict.footer.quickLinksTitle}</h4>
+                        <div className="flex flex-col">
                             {dict.navbar.links.map((link) => (
                                 <Link
                                     key={link.href}
                                     href={link.href}
-                                    className="text-neutral-500 hover:text-brand-green transition-colors text-sm"
+                                    className="inline-flex items-center min-h-[44px] sm:min-h-[34px] text-neutral-500 hover:text-brand-green transition-colors text-sm"
                                 >
                                     {link.label}
                                 </Link>
@@ -49,13 +50,13 @@ export default function FooterStudio() {
 
                     {/* Contact */}
                     <div>
-                        <h4 className="text-white font-semibold mb-4">{dict.footer.contactTitle}</h4>
-                        <div className="flex flex-col gap-3">
+                        <h4 className="text-white font-semibold mb-3">{dict.footer.contactTitle}</h4>
+                        <div className="flex flex-col">
                             <a
                                 href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 text-neutral-500 hover:text-brand-green transition-colors text-sm"
+                                className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[34px] text-neutral-500 hover:text-brand-green transition-colors text-sm"
                             >
                                 <MessageCircle className="w-4 h-4" />
                                 WhatsApp
@@ -64,7 +65,7 @@ export default function FooterStudio() {
                                 href="https://instagram.com/hackbit_studio"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-2 text-neutral-500 hover:text-brand-green transition-colors text-sm"
+                                className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[34px] text-neutral-500 hover:text-brand-green transition-colors text-sm"
                             >
                                 <Instagram className="w-4 h-4" />
                                 @hackbit_studio

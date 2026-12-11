@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useLocale } from "@/context/LocaleContext";
 import { Globe } from "lucide-react";
 
@@ -22,30 +23,30 @@ export default function LanguageSwitcher({
                     <span>Language / Bahasa</span>
                 </div>
                 <div className="inline-flex rounded-lg p-1 bg-black/80 border border-white/10">
-                    <button
-                        type="button"
-                        onClick={() => switchLocale("id")}
-                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                            locale === "id"
-                                ? "bg-brand-green text-black shadow-[0_0_10px_rgba(57,255,20,0.5)]"
-                                : "text-neutral-400 hover:text-white"
-                        }`}
-                        aria-label="Ganti ke Bahasa Indonesia"
-                    >
-                        ID
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => switchLocale("en")}
-                        className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                            locale === "en"
-                                ? "bg-brand-green text-black shadow-[0_0_10px_rgba(57,255,20,0.5)]"
-                                : "text-neutral-400 hover:text-white"
-                        }`}
-                        aria-label="Switch to English"
-                    >
-                        EN
-                    </button>
+                    {(["id", "en"] as const).map((code) => {
+                        const active = locale === code;
+                        return (
+                            <button
+                                key={code}
+                                type="button"
+                                onClick={() => switchLocale(code)}
+                                className={`relative min-h-[44px] min-w-[44px] px-3 py-1 text-xs font-semibold rounded-md cursor-pointer transition-colors ${
+                                    active ? "text-black" : "text-neutral-400 hover:text-white"
+                                }`}
+                                aria-label={code === "id" ? "Ganti ke Bahasa Indonesia" : "Switch to English"}
+                                aria-pressed={active}
+                            >
+                                {active && (
+                                    <motion.span
+                                        layoutId="locale-pill-drawer"
+                                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                                        className="absolute inset-0 rounded-md bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.5)]"
+                                    />
+                                )}
+                                <span className="relative z-10 uppercase">{code}</span>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
         );
@@ -53,32 +54,34 @@ export default function LanguageSwitcher({
 
     return (
         <div
-            className={`inline-flex items-center gap-1 rounded-full p-1 bg-neutral-900/80 border border-white/10 backdrop-blur-md shadow-sm ${className}`}
+            role="group"
+            aria-label="Language switcher"
+            className={`inline-flex items-center gap-0.5 rounded-full p-1 bg-neutral-900/80 border border-white/10 backdrop-blur-md shadow-sm ${className}`}
         >
-            <button
-                type="button"
-                onClick={() => switchLocale("id")}
-                className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-200 ${
-                    locale === "id"
-                        ? "bg-brand-green text-black shadow-[0_0_10px_rgba(57,255,20,0.5)]"
-                        : "text-neutral-400 hover:text-white"
-                }`}
-                aria-label="Bahasa Indonesia"
-            >
-                ID
-            </button>
-            <button
-                type="button"
-                onClick={() => switchLocale("en")}
-                className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all duration-200 ${
-                    locale === "en"
-                        ? "bg-brand-green text-black shadow-[0_0_10px_rgba(57,255,20,0.5)]"
-                        : "text-neutral-400 hover:text-white"
-                }`}
-                aria-label="English"
-            >
-                EN
-            </button>
+            {(["id", "en"] as const).map((code) => {
+                const active = locale === code;
+                return (
+                    <button
+                        key={code}
+                        type="button"
+                        onClick={() => switchLocale(code)}
+                        className={`relative min-h-[44px] sm:min-h-[32px] min-w-[44px] sm:min-w-[36px] px-2.5 py-1 text-xs font-bold rounded-full cursor-pointer transition-colors duration-150 ${
+                            active ? "text-black" : "text-neutral-400 hover:text-white"
+                        }`}
+                        aria-label={code === "id" ? "Bahasa Indonesia" : "English"}
+                        aria-pressed={active}
+                    >
+                        {active && (
+                            <motion.span
+                                layoutId="locale-pill-nav"
+                                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                                className="absolute inset-0 rounded-full bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.5)]"
+                            />
+                        )}
+                        <span className="relative z-10 uppercase">{code}</span>
+                    </button>
+                );
+            })}
         </div>
     );
 }

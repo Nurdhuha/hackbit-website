@@ -37,6 +37,10 @@ export const idDictionary: StudioDictionary = {
             response: "< 1s Response",
         },
     },
+    techStack: {
+        eyebrow: "Dibangun Dengan",
+        subtitle: "Teknologi Modern & Andal",
+    },
     problem: {
         sectionTag: "PROBLEM & SOLUTION",
         ctaButton: "Lihat Penawaran",

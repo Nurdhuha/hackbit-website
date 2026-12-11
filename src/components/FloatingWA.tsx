@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 interface FloatingWAProps {
@@ -12,7 +13,6 @@ interface FloatingWAProps {
     };
 }
 
-// Default values fallback
 const defaults = {
     whatsappNumbers: ["6281234567890"],
     message: "Hello! I'm interested in your products.",
@@ -23,44 +23,46 @@ const defaults = {
 };
 
 const FloatingWA = ({ whatsappNumbers, message, features }: FloatingWAProps) => {
-    // Merge with defaults
-    const numbers = whatsappNumbers || defaults.whatsappNumbers;
+    const numbers = whatsappNumbers && whatsappNumbers.length > 0 ? whatsappNumbers : defaults.whatsappNumbers;
     const waMessage = message || defaults.message;
     const featureFlags = { ...defaults.features, ...features };
 
-    // Feature flag check: don't render if disabled
-    if (!featureFlags.enableFloatingWA) {
-        return null;
-    }
-
-    // WA Rotator: distribute chats across multiple CS numbers
-    // Use useState + useEffect to avoid hydration mismatch (Math.random differs server vs client)
     const [selectedNumber, setSelectedNumber] = useState(numbers[0]);
 
     useEffect(() => {
         if (featureFlags.waRotator && numbers.length > 1) {
             const randomIndex = Math.floor(Math.random() * numbers.length);
-            setSelectedNumber(numbers[randomIndex]);
+            const id = window.setTimeout(() => setSelectedNumber(numbers[randomIndex]), 0);
+            return () => window.clearTimeout(id);
         }
     }, [featureFlags.waRotator, numbers]);
+
+    if (!featureFlags.enableFloatingWA) {
+        return null;
+    }
 
     const encodedMessage = encodeURIComponent(waMessage);
     const whatsappUrl = `https://wa.me/${selectedNumber}?text=${encodedMessage}`;
 
     return (
-        <a
+        <motion.a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="fixed bottom-8 right-8 z-50 bg-brand-green text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-all duration-300 group"
+            initial={{ opacity: 0, scale: 0.85, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22, delay: 0.6 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.94 }}
+            className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 bg-brand-green text-black p-4 rounded-full shadow-[0_0_25px_rgba(118,253,15,0.35)] hover:shadow-[0_0_32px_rgba(118,253,15,0.55)] transition-shadow duration-200 group"
             aria-label="Contact us on WhatsApp"
         >
-            <MessageCircle className="w-6 h-6" />
-            <span className="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-white text-gray-900 px-3 py-1.5 rounded-xl text-sm font-bold shadow-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+            <MessageCircle className="w-6 h-6" strokeWidth={2.25} />
+            <span className="hidden sm:block absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-white text-gray-900 px-3 py-1.5 rounded-xl text-sm font-bold shadow-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
                 Chat with us!
             </span>
-            <span className="absolute inset-0 rounded-full brand-green animate-ping opacity-20" />
-        </a>
+            <span className="absolute inset-0 rounded-full bg-brand-green animate-ping opacity-20 pointer-events-none" />
+        </motion.a>
     );
 };
 
