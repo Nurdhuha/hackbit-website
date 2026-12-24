@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface FloatingWAProps {
     whatsappNumbers?: string[];
@@ -29,20 +30,22 @@ const FloatingWA = ({ whatsappNumbers, message, features }: FloatingWAProps) => 
 
     const [selectedNumber, setSelectedNumber] = useState(numbers[0]);
 
+    const numbersKey = numbers.join(",");
+
     useEffect(() => {
         if (featureFlags.waRotator && numbers.length > 1) {
             const randomIndex = Math.floor(Math.random() * numbers.length);
             const id = window.setTimeout(() => setSelectedNumber(numbers[randomIndex]), 0);
             return () => window.clearTimeout(id);
         }
-    }, [featureFlags.waRotator, numbers]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [featureFlags.waRotator, numbersKey]);
 
     if (!featureFlags.enableFloatingWA) {
         return null;
     }
 
-    const encodedMessage = encodeURIComponent(waMessage);
-    const whatsappUrl = `https://wa.me/${selectedNumber}?text=${encodedMessage}`;
+    const whatsappUrl = buildWhatsAppUrl(selectedNumber, waMessage);
 
     return (
         <motion.a

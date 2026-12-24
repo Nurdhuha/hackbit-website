@@ -37,7 +37,7 @@ export default function Navbar() {
 
     return (
         <motion.nav
-            initial="transparent"
+            initial="visible"
             variants={{
                 visible: {
                     y: 0,

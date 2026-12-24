@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, animate, MotionValue } from "framer-motion";
 import { Bot, Clock, CheckCircle2 } from "lucide-react";
 
-// Animated circular progress meter with synchronized numeric count-up
+// Animated circular progress meter with ref-based numeric count-up (zero per-frame re-renders)
 function EfficiencyMeter() {
     const radius = 36;
     const circumference = 2 * Math.PI * radius;
-    const [displayValue, setDisplayValue] = useState("99.9");
+    const wholeRef = useRef<HTMLSpanElement>(null);
+    const decimalRef = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
         const controls = animate(0, 99.9, {
@@ -16,13 +17,13 @@ function EfficiencyMeter() {
             delay: 0.45,
             ease: [0.22, 1, 0.36, 1],
             onUpdate: (latest) => {
-                setDisplayValue(latest.toFixed(1));
+                const [whole, decimal] = latest.toFixed(1).split(".");
+                if (wholeRef.current) wholeRef.current.textContent = whole;
+                if (decimalRef.current) decimalRef.current.textContent = `.${decimal}`;
             },
         });
         return () => controls.stop();
     }, []);
-
-    const [whole, decimal] = displayValue.split(".");
 
     return (
         <div className="flex flex-col items-center gap-1">
@@ -54,8 +55,8 @@ function EfficiencyMeter() {
                 {/* Counter in center */}
                 <div className="absolute inset-0 flex items-center justify-center flex-col">
                     <span className="text-2xl font-bold text-white font-mono leading-none tabular-nums">
-                        {whole}
-                        <span className="text-sm">.{decimal}</span>
+                        <span ref={wholeRef}>99</span>
+                        <span ref={decimalRef} className="text-sm">.9</span>
                     </span>
                     <span className="text-[8px] text-brand-green font-bold">%</span>
                 </div>
@@ -266,7 +267,12 @@ export default function HeroMockup() {
                     transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 >
                     {/* Browser Frame */}
-                    <div className="relative rounded-xl bg-neutral-900 border border-neutral-800 p-2 shadow-2xl mockup-glow">
+                    <div className="relative rounded-xl bg-neutral-900 border border-neutral-800 p-2 shadow-2xl mockup-glow overflow-hidden">
+                        {/* Subtle Border Beam */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-xl border-beam"
+                        />
                         {/* Browser Chrome */}
                         <div className="h-8 bg-neutral-800 rounded-t-lg flex items-center px-3 gap-2">
                             <div className="w-3 h-3 rounded-full bg-red-500" />

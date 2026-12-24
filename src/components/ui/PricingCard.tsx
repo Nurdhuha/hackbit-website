@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Check, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useLocale } from "@/context/LocaleContext";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 interface PricingCardProps {
     name: string;
@@ -55,6 +56,14 @@ export default function PricingCard({
                     : "bg-black border-neutral-800 hover:border-neutral-700"
             } ${isPromo ? "ring-2 ring-brand-green/20 ring-offset-2 sm:ring-offset-4 ring-offset-black" : ""}`}
         >
+            {/* Subtle Border Beam for highlighted plan */}
+            {highlight && (
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl border-beam"
+                />
+            )}
+
             {/* Pointer-tracking surface spotlight without React re-renders */}
             <div
                 aria-hidden="true"
@@ -91,7 +100,9 @@ export default function PricingCard({
                     {price && (
                         <div className="flex items-baseline gap-1">
                             <span className="text-3xl sm:text-4xl font-black text-white tracking-tight tabular-nums">{price}</span>
-                            {price !== "Hubungi" && <span className="text-neutral-500 text-xs sm:text-sm">/project</span>}
+                            {price !== "Hubungi" && price !== "Contact" && (
+                                <span className="text-neutral-500 text-xs sm:text-sm">/project</span>
+                            )}
                         </div>
                     )}
                     {!price && (
@@ -128,7 +139,7 @@ export default function PricingCard({
             </ul>
 
             <Button
-                href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(waText)}`}
+                href={buildWhatsAppUrl(dict.global.whatsappNumber, waText)}
                 variant={highlight ? "primary" : "outline"}
                 className={`relative z-10 w-full justify-center text-sm ${
                     highlight ? "bg-brand-green! text-black! hover:bg-brand-green/90! font-bold!" : ""

@@ -7,11 +7,10 @@ export default function BottomBlur() {
 
     // Soft atmospheric bottom fade that clears before reaching FAQ/footer
     const opacity = useTransform(scrollYProgress, [0.75, 0.9], [1, 0]);
-    const pointerEvents = useTransform(scrollYProgress, [0.75, 0.9], ["auto", "none"]);
 
     return (
         <motion.div
-            style={{ opacity, pointerEvents }}
+            style={{ opacity }}
             className="fixed bottom-0 left-0 right-0 h-20 z-40 pointer-events-none select-none"
         >
             <div

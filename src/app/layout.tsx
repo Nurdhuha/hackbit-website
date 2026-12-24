@@ -5,6 +5,7 @@ import "./globals.css";
 import { getDictionary, Locale } from "@/dictionaries";
 import CursorGlow from "@/components/ui/CursorGlow";
 import BottomBlur from "@/components/ui/BottomBlur";
+import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -62,12 +63,16 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="antialiased">
-        <CursorGlow />
-        <BottomBlur />
-        {children}
+        <SmoothScrollProvider>
+          <CursorGlow />
+          <BottomBlur />
+          {children}
+        </SmoothScrollProvider>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       </body>
     </html>
