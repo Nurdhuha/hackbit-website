@@ -144,27 +144,33 @@ export default function EngineCore3D({ progressRef, onContextLost }: EngineCore3
             lastTime = now;
 
             const p = Math.max(0, Math.min(1, progressRef.current ?? 0));
-            spin += dt * (0.45 + p * 1.15);
+            spin += dt * (0.45 + p * 1.45);
 
-            // Outer & mid rings respond to scroll progress
-            outerRing.rotation.x = 0.5 + p * Math.PI * 1.2 + spin * 0.2;
-            outerRing.rotation.y = spin * 0.35;
+            // Dramatic scroll-driven camera dolly pushing closer as the pipeline locks in
+            camera.position.z = 6.8 - p * 2.15;
+            camera.position.y = 0.25 - p * 0.25;
+            camera.lookAt(0, 0, 0);
 
-            midRing.rotation.x = -0.65 - p * Math.PI * 0.9;
-            midRing.rotation.y = -spin * 0.65;
-            midRingMat.opacity = 0.35 + p * 0.65;
+            // Outer & mid rings sweep dramatically with scroll progress
+            outerRing.rotation.x = 0.5 + p * Math.PI * 1.65 + spin * 0.22;
+            outerRing.rotation.y = spin * 0.35 + p * 0.9;
+            outerRing.scale.setScalar(0.92 + p * 0.24);
 
-            // Inner wireframe expands slightly as pipeline activates
-            const cageScale = 0.92 + p * 0.22;
+            midRing.rotation.x = -0.65 - p * Math.PI * 1.35;
+            midRing.rotation.y = -spin * 0.72;
+            midRingMat.opacity = 0.32 + p * 0.68;
+
+            // Inner wireframe expands boldly as pipeline activates
+            const cageScale = 0.88 + p * 0.34;
             cageEdges.scale.setScalar(cageScale);
-            cageEdges.rotation.y = spin * 0.8 + p * Math.PI;
-            cageEdges.rotation.z = spin * 0.3;
+            cageEdges.rotation.y = spin * 0.85 + p * Math.PI * 1.4;
+            cageEdges.rotation.z = spin * 0.32;
 
-            solidCore.rotation.y = -spin * 0.6 - p * Math.PI;
-            solidCore.rotation.x = spin * 0.4;
+            solidCore.rotation.y = -spin * 0.65 - p * Math.PI * 1.25;
+            solidCore.rotation.x = spin * 0.45;
 
-            seed.scale.setScalar(0.85 + p * 0.45 + Math.sin(spin * 2.5) * 0.08);
-            fill.intensity = 1.6 + p * 2.8;
+            seed.scale.setScalar(0.82 + p * 0.62 + Math.sin(spin * 2.6) * 0.08);
+            fill.intensity = 1.6 + p * 3.6;
 
             renderer.render(scene, camera);
             rafId = requestAnimationFrame(renderFrame);

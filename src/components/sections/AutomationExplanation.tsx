@@ -14,6 +14,11 @@ const EngineCore3D = dynamic(
 );
 
 const emptySubscribe = () => () => {};
+const desktopSubscribe = (cb: () => void) => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+};
 
 function EngineCoreFallback() {
     return (
@@ -39,6 +44,12 @@ export default function AutomationExplanation() {
         () => false
     );
 
+    const isDesktop = useSyncExternalStore(
+        desktopSubscribe,
+        () => window.matchMedia("(min-width: 768px)").matches,
+        () => true
+    );
+
     const webglEnabled = useSyncExternalStore(
         emptySubscribe,
         () => canRunHardwareWebGL(),
@@ -55,61 +66,75 @@ export default function AutomationExplanation() {
     });
 
     const smoothProgress = useSpring(scrollYProgress, {
-        stiffness: 120,
-        damping: 28,
+        stiffness: 110,
+        damping: 26,
         restDelta: 0.001,
     });
 
-    // Update mutable ref for EngineCore3D without triggering React re-renders
     useMotionValueEvent(smoothProgress, "change", (latest) => {
         progressRef.current = latest;
     });
 
-    // Structurally visible on initial anchor entry and peaks cleanly on scroll
-    const inputOpacity = useTransform(smoothProgress, [0, 0.16], [0.55, 1]);
-    const inputY = useTransform(smoothProgress, [0, 0.16], [16, 0]);
+    // Header masked upward wipe
+    const headerClip = useTransform(smoothProgress, [0, 0.14], ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"]);
+    const headerY = useTransform(smoothProgress, [0, 0.14], [40, 0]);
 
-    // Curved SVG beam drawing progress
-    const beam1Length = useTransform(smoothProgress, [0.08, 0.38], [0, 1]);
-    const line1MobileHeight = useTransform(smoothProgress, [0.08, 0.38], ["0%", "100%"]);
+    // Dramatic converging wings (horizontal + rotateY on desktop, vertical lift on mobile)
+    const inputX = useTransform(smoothProgress, [0, 0.3], isDesktop ? [-140, 0] : [0, 0]);
+    const inputY = useTransform(smoothProgress, [0, 0.3], isDesktop ? [0, 0] : [48, 0]);
+    const inputRotateY = useTransform(smoothProgress, [0, 0.3], isDesktop ? [24, 0] : [0, 0]);
+    const inputScale = useTransform(smoothProgress, [0, 0.3], [0.86, 1]);
+    const inputOpacity = useTransform(smoothProgress, [0, 0.18], [0.35, 1]);
 
-    // Engine scales & illuminates
-    const engineOpacity = useTransform(smoothProgress, [0.15, 0.45], [0.55, 1]);
-    const engineScale = useTransform(smoothProgress, [0.15, 0.45], [0.92, 1]);
+    // Curved SVG beam 1
+    const beam1Length = useTransform(smoothProgress, [0.14, 0.42], [0, 1]);
+    const line1MobileHeight = useTransform(smoothProgress, [0.14, 0.42], ["0%", "100%"]);
 
-    // Curved SVG beam 2 progress
-    const beam2Length = useTransform(smoothProgress, [0.42, 0.72], [0, 1]);
-    const line2MobileHeight = useTransform(smoothProgress, [0.42, 0.72], ["0%", "100%"]);
+    // Engine dramatic expansion + camera dolly (driven inside EngineCore3D via progressRef)
+    const engineOpacity = useTransform(smoothProgress, [0.12, 0.38], [0.45, 1]);
+    const engineScale = useTransform(smoothProgress, [0.12, 0.52], [0.76, 1.08]);
 
-    // Output illuminates
-    const outputOpacity = useTransform(smoothProgress, [0.45, 0.78], [0.45, 1]);
-    const outputY = useTransform(smoothProgress, [0.45, 0.78], [-16, 0]);
+    // Curved SVG beam 2
+    const beam2Length = useTransform(smoothProgress, [0.45, 0.74], [0, 1]);
+    const line2MobileHeight = useTransform(smoothProgress, [0.45, 0.74], ["0%", "100%"]);
 
-    // Restrained hub glow
-    const finalGlow = useTransform(smoothProgress, [0.68, 0.94], [0.2, 0.85]);
+    // Output wing converges from opposite side
+    const outputX = useTransform(smoothProgress, [0.4, 0.76], isDesktop ? [140, 0] : [0, 0]);
+    const outputY = useTransform(smoothProgress, [0.4, 0.76], isDesktop ? [0, 0] : [-44, 0]);
+    const outputRotateY = useTransform(smoothProgress, [0.4, 0.76], isDesktop ? [-24, 0] : [0, 0]);
+    const outputScale = useTransform(smoothProgress, [0.4, 0.76], [0.86, 1]);
+    const outputOpacity = useTransform(smoothProgress, [0.4, 0.62], [0.3, 1]);
+
+    // Ambient spotlight blooms as wings lock
+    const finalGlow = useTransform(smoothProgress, [0.64, 0.96], [0.15, 0.95]);
 
     return (
         <section id="automation" ref={containerRef} className="relative z-10 bg-transparent scroll-mt-16">
             {mounted ? (
                 <>
-                    <div className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-[#202226] pt-12 pb-16 md:py-0">
-                        {/* Subtle radial hub spotlight */}
+                    <div
+                        className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-[#202226] pt-12 pb-16 md:py-0"
+                        style={{ perspective: "1200px" }}
+                    >
                         <motion.div
                             style={{ opacity: finalGlow }}
                             aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(560px,100vw)] h-[min(560px,100vw)] rounded-full"
+                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(600px,100vw)] h-[min(600px,100vw)] rounded-full"
                         >
                             <div
                                 className="w-full h-full rounded-full"
                                 style={{
                                     background:
-                                        "radial-gradient(circle, rgba(118,253,15,0.08) 0%, transparent 65%)",
+                                        "radial-gradient(circle, rgba(118,253,15,0.11) 0%, transparent 65%)",
                                 }}
                             />
                         </motion.div>
 
                         <Container className="relative z-10 w-full">
-                            <div className="text-center max-w-3xl mx-auto mb-3.5 md:mb-16">
+                            <motion.div
+                                style={{ clipPath: headerClip, y: headerY }}
+                                className="text-center max-w-3xl mx-auto mb-3.5 md:mb-16"
+                            >
                                 <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] leading-[1.1] text-[#f4f4f5] mb-1.5 sm:mb-5 text-balance">
                                     {dict.automation.titlePrefix}
                                     <span className="text-brand-green">{dict.automation.titleHighlight}</span>
@@ -118,15 +143,22 @@ export default function AutomationExplanation() {
                                 <p className="text-[#b0b0ba] text-xs sm:text-lg leading-[1.55] sm:leading-[1.65] max-w-[58ch] mx-auto">
                                     {dict.automation.description}
                                 </p>
-                            </div>
+                            </motion.div>
 
                             <div className="relative max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-0">
-                                {/* Stage 1: Inputs */}
+                                {/* Stage 1: Inputs converging inward */}
                                 <motion.div
-                                    style={{ opacity: inputOpacity, y: inputY }}
+                                    style={{
+                                        opacity: inputOpacity,
+                                        x: inputX,
+                                        y: inputY,
+                                        rotateY: inputRotateY,
+                                        scale: inputScale,
+                                        transformStyle: "preserve-3d",
+                                    }}
                                     className="flex-1 w-full md:w-auto min-w-0"
                                 >
-                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
+                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200 shadow-2xl">
                                         <h3 className="text-[#f4f4f5] font-semibold mb-2 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-xs sm:text-base">
                                             <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
                                             <span>{dict.automation.stage1Title}</span>
@@ -190,7 +222,7 @@ export default function AutomationExplanation() {
                                     />
                                 </div>
 
-                                {/* Stage 2: Scroll-Synced 3D Core */}
+                                {/* Stage 2: Scroll-Synced 3D Core with Camera Dolly */}
                                 <motion.div
                                     style={{ opacity: engineOpacity, scale: engineScale }}
                                     className="shrink-0 relative z-10 py-0.5 sm:py-0"
@@ -251,12 +283,19 @@ export default function AutomationExplanation() {
                                     />
                                 </div>
 
-                                {/* Stage 3: Outputs */}
+                                {/* Stage 3: Outputs converging inward */}
                                 <motion.div
-                                    style={{ opacity: outputOpacity, y: outputY }}
+                                    style={{
+                                        opacity: outputOpacity,
+                                        x: outputX,
+                                        y: outputY,
+                                        rotateY: outputRotateY,
+                                        scale: outputScale,
+                                        transformStyle: "preserve-3d",
+                                    }}
                                     className="flex-1 w-full md:w-auto min-w-0"
                                 >
-                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
+                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200 shadow-2xl">
                                         <h3 className="text-[#f4f4f5] font-semibold mb-2 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-xs sm:text-base">
                                             <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" />
                                             <span>{dict.automation.stage3Title}</span>
@@ -287,11 +326,11 @@ export default function AutomationExplanation() {
                         </Container>
                     </div>
 
-                    {/* Scroll runway preserved for sticky pipeline reveal */}
-                    <div className="h-[160vh] pointer-events-none" />
+                    {/* Extended runway for dramatic pipeline assembly */}
+                    <div className="h-[210vh] lg:h-[240vh] pointer-events-none" />
                 </>
             ) : (
-                <div className="h-[260vh]" />
+                <div className="h-[310vh] lg:h-[340vh]" />
             )}
         </section>
     );

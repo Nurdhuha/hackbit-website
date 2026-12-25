@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { disposeScene } from "@/lib/webgl";
 
 interface HeroAutomationSceneProps {
+    scrollRef?: React.RefObject<number>;
     onContextLost?: () => void;
 }
 
@@ -158,7 +159,7 @@ const RIBBON_RIB_FRAGMENT = /* glsl */ `
  * 5 braided GLSL optical fiber strands with racing light streaks, structural chrome ribs,
  * drifting depth motes, velocity-reactive pointer tilt, click energy surge, and drag-to-orbit.
  */
-export default function HeroAutomationScene({ onContextLost }: HeroAutomationSceneProps) {
+export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAutomationSceneProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -176,8 +177,10 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         const getResponsiveCameraZ = (aspect: number) =>
             aspect < 1.15 ? 8.2 : aspect < 1.4 ? 7.6 : 7.15;
 
+        // Track responsive base camera Z so scroll dolly scales smoothly from current viewport
+        let baseCameraZ = getResponsiveCameraZ(width / height);
         const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-        camera.position.set(0, 0.35, getResponsiveCameraZ(width / height));
+        camera.position.set(0, 0.35, baseCameraZ);
         camera.lookAt(0, 0, 0);
 
         let renderer: THREE.WebGLRenderer;
@@ -422,7 +425,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
             const h = Math.max(entry.contentRect.height, 1);
             const aspect = w / h;
             camera.aspect = aspect;
-            camera.position.z = getResponsiveCameraZ(aspect);
+            baseCameraZ = getResponsiveCameraZ(aspect);
             camera.updateProjectionMatrix();
             renderer.setSize(w, h, false);
         });
@@ -446,16 +449,18 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
             lastTime = now;
             elapsed += dt;
 
-            // Smooth flywheel energy decay
+            // Smooth flywheel energy decay + scroll energy surge
+            const scrollP = Math.max(0, Math.min(1, scrollRef?.current ?? 0));
             energy *= Math.pow(0.18, dt);
+            const combinedEnergy = Math.min(1.3, energy + scrollP * 0.9);
 
-            // Advance GLSL fiber shader time faster when energized
-            flowTime += dt * (1.0 + energy * 2.1);
+            // Advance GLSL fiber shader time faster when energized or scrolling
+            flowTime += dt * (1.0 + combinedEnergy * 2.2);
             ribMat.uniforms.uTime.value = flowTime;
-            ribMat.uniforms.uEnergy.value = energy;
+            ribMat.uniforms.uEnergy.value = combinedEnergy;
             for (const mat of fiberMats) {
                 mat.uniforms.uTime.value = flowTime;
-                mat.uniforms.uEnergy.value = energy;
+                mat.uniforms.uEnergy.value = combinedEnergy;
             }
 
             // Flywheel drag inertia & gentle return tilt
@@ -467,18 +472,23 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
                 dragOffset.x *= Math.pow(0.45, dt);
             }
 
+            // Dramatic scroll-driven twist, scale swell, and camera dolly
             const spin = elapsed * 0.22;
-            const targetY = baseRotY + pointerTilt.y + dragOffset.y + spin;
-            const targetX = baseRotX + pointerTilt.x + dragOffset.x + Math.sin(elapsed * 0.38) * 0.12;
+            const targetY = baseRotY + pointerTilt.y + dragOffset.y + spin + scrollP * 1.95;
+            const targetX = baseRotX + pointerTilt.x + dragOffset.x + Math.sin(elapsed * 0.38) * 0.12 + scrollP * 0.58;
             world.rotation.y += (targetY - world.rotation.y) * Math.min(dt * 6, 1);
             world.rotation.x += (targetX - world.rotation.x) * Math.min(dt * 6, 1);
-            world.position.y = Math.sin(elapsed * 0.9) * 0.12;
+            world.position.y = Math.sin(elapsed * 0.9) * 0.12 - scrollP * 0.35;
 
-            // Subtle breathing scale & outer ring drift
-            const breath = 1.0 + Math.sin(elapsed * 1.4) * 0.024 + energy * 0.04;
+            camera.position.z = baseCameraZ - scrollP * 1.35;
+            camera.position.y = 0.35 - scrollP * 0.48;
+            camera.lookAt(0, -scrollP * 0.12, 0);
+
+            // Subtle breathing scale + dramatic scroll expansion
+            const breath = 1.0 + Math.sin(elapsed * 1.4) * 0.024 + energy * 0.04 + scrollP * 0.26;
             world.scale.setScalar(breath);
-            haloRing.rotation.z += dt * (0.14 + energy * 0.45);
-            rimLight.intensity = 2.6 + Math.sin(elapsed * 2.1) * 0.6 + energy * 3.8;
+            haloRing.rotation.z += dt * (0.14 + combinedEnergy * 0.55);
+            rimLight.intensity = 2.6 + Math.sin(elapsed * 2.1) * 0.6 + combinedEnergy * 3.8;
 
             // Organic ambient mote shimmer
             const posAttr = moteGeo.getAttribute("position") as THREE.BufferAttribute;
@@ -547,7 +557,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
                 container.removeChild(renderer.domElement);
             }
         };
-    }, [onContextLost]);
+    }, [scrollRef, onContextLost]);
 
     return <div ref={containerRef} className="w-full h-full" aria-hidden="true" />;
 }

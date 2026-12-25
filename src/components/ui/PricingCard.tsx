@@ -115,10 +115,10 @@ export default function PricingCard({
                 {features.map((feature, i) => (
                     <motion.li
                         key={i}
-                        initial={{ opacity: 0, x: -8 }}
-                        whileInView={{ opacity: 1, x: 0 }}
+                        initial={{ opacity: 0, x: -22, clipPath: "inset(0% 100% 0% 0%)" }}
+                        whileInView={{ opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)" }}
                         viewport={{ once: true, margin: "-40px" }}
-                        transition={{ duration: 0.35, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.48, delay: i * 0.055, ease: [0.22, 1, 0.36, 1] }}
                         className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm text-neutral-300"
                     >
                         <div

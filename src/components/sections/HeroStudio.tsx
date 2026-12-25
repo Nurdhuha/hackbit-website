@@ -1,13 +1,38 @@
 "use client";
 
+import { useRef } from "react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import HeroMockup from "@/components/sections/HeroMockup";
 import { useLocale } from "@/context/LocaleContext";
-import { motion } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 
 export default function HeroStudio() {
     const { dict } = useLocale();
+    const heroRef = useRef<HTMLElement>(null);
+    const scrollRef = useRef(0);
+
+    const { scrollYProgress } = useScroll({
+        target: heroRef,
+        offset: ["start start", "end start"],
+    });
+
+    const smoothScroll = useSpring(scrollYProgress, {
+        stiffness: 110,
+        damping: 26,
+        restDelta: 0.001,
+    });
+
+    useMotionValueEvent(smoothScroll, "change", (latest) => {
+        scrollRef.current = latest;
+    });
+
+    // Dramatic opposing parallax peel as user scrolls past the Hero
+    const copyY = useTransform(smoothScroll, [0, 1], [0, -110]);
+    const copyScale = useTransform(smoothScroll, [0, 1], [1, 0.9]);
+    const copyRotateX = useTransform(smoothScroll, [0, 1], [0, 10]);
+    const copyOpacity = useTransform(smoothScroll, [0.42, 0.95], [1, 0.12]);
+    const ribbonY = useTransform(smoothScroll, [0, 1], [0, 72]);
 
     const containerVariants = {
         hidden: { opacity: 1 },
@@ -36,8 +61,12 @@ export default function HeroStudio() {
     };
 
     return (
-        <section className="relative z-10 overflow-hidden min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent">
-            {/* Soft luxury radial halo focused strictly behind the 3D cubes */}
+        <section
+            ref={heroRef}
+            className="relative z-10 overflow-hidden min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent"
+            style={{ perspective: "1200px" }}
+        >
+            {/* Soft luxury radial halo focused strictly behind the 3D ribbon */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[78vw] max-w-[880px] aspect-square opacity-85"
@@ -46,7 +75,6 @@ export default function HeroStudio() {
                         "radial-gradient(circle at 58% 50%, rgba(118, 253, 15, 0.09), transparent 62%)",
                 }}
             />
-            {/* Delicate hairline cross-fade at hero bottom */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#262930] to-transparent"
@@ -54,9 +82,17 @@ export default function HeroStudio() {
 
             <Container className="relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-center">
-                    {/* Text Content */}
-                    <div className="lg:col-span-5 min-w-0 text-center lg:text-left">
-                        {/* Crisp Per-Word Masked Slide-Up (with real spaces for screen readers & SEO) */}
+                    {/* Text Content with Dramatic Scroll Peel */}
+                    <motion.div
+                        style={{
+                            y: copyY,
+                            scale: copyScale,
+                            rotateX: copyRotateX,
+                            opacity: copyOpacity,
+                            transformStyle: "preserve-3d",
+                        }}
+                        className="lg:col-span-5 min-w-0 text-center lg:text-left"
+                    >
                         <motion.h1
                             className="font-display text-[2.05rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.8rem] font-semibold tracking-[-0.03em] text-[#f4f4f5] mb-3.5 sm:mb-6 leading-[1.06] sm:leading-[1.04] text-balance"
                             variants={containerVariants}
@@ -115,12 +151,12 @@ export default function HeroStudio() {
                                 {dict.global.ctas.liveDemo}
                             </Button>
                         </motion.div>
-                    </div>
+                    </motion.div>
 
-                    {/* Visual Content — Process-Compression 3D Studio Bezel */}
-                    <div className="lg:col-span-7 min-w-0 w-full">
-                        <HeroMockup />
-                    </div>
+                    {/* 3D Optical Flow Ribbon with Opposing Depth Anchor */}
+                    <motion.div style={{ y: ribbonY }} className="lg:col-span-7 min-w-0 w-full">
+                        <HeroMockup scrollRef={scrollRef} />
+                    </motion.div>
                 </div>
             </Container>
         </section>
