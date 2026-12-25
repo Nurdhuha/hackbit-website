@@ -106,8 +106,7 @@ export default function Navbar() {
                     </div>
 
                     {/* Mobile Menu Toggle */}
-                    <div className="flex sm:hidden items-center gap-2">
-                        <LanguageSwitcher />
+                    <div className="flex sm:hidden items-center">
                         <button
                             type="button"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
