@@ -44,6 +44,8 @@ export default function HomePage({ locale }: HomePageProps) {
                 <FloatingWA
                     whatsappNumbers={waNumbers}
                     message={dict.global.whatsappMessage}
+                    tooltipText={dict.floatingWa.tooltip}
+                    ariaLabel={dict.floatingWa.ariaLabel}
                     features={{
                         enableFloatingWA: true,
                         waRotator: false,

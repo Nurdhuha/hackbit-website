@@ -112,7 +112,7 @@ export default function Navbar() {
                             type="button"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                             className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-white hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer"
-                            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                            aria-label={mobileMenuOpen ? dict.navbar.closeMenuLabel : dict.navbar.openMenuLabel}
                             aria-expanded={mobileMenuOpen}
                         >
                             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

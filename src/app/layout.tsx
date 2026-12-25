@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { getDictionary, Locale } from "@/dictionaries";
+import { idDictionary } from "@/dictionaries/id";
 import CursorGlow from "@/components/ui/CursorGlow";
 import BottomBlur from "@/components/ui/BottomBlur";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
@@ -19,22 +20,22 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hackbitstudio.com"),
-  title: "Hackbit Studio - Custom Business Automation",
-  description: "Otomatiskan operasional bisnis Anda dengan AI dan integrasi cerdas. Kami membantu mengubah proses manual berulang menjadi sistem 24/7 yang efisien.",
-  keywords: ["business automation", "jasa automasi bisnis", "ai automation", "hackbit studio", "integrasi sistem", "otomatisasi operasional"],
-  authors: [{ name: "Hackbit Studio" }],
+  title: idDictionary.meta.title,
+  description: idDictionary.meta.description,
+  keywords: idDictionary.meta.keywords,
+  authors: [{ name: idDictionary.global.brandName }],
   openGraph: {
-    title: "Hackbit Studio - Solusi Business Automation",
-    description: "Otomatiskan operasional bisnis Anda dengan AI dan integrasi cerdas. Kami membantu mengubah proses manual berulang menjadi sistem 24/7 yang efisien.",
+    title: idDictionary.meta.ogTitle,
+    description: idDictionary.meta.ogDescription,
     url: "https://hackbitstudio.com/",
-    siteName: "Hackbit Studio",
-    locale: "id_ID",
+    siteName: idDictionary.global.brandName,
+    locale: idDictionary.meta.locale,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hackbit Studio - Custom Business Automation",
-    description: "Otomatiskan operasional bisnis Anda dengan AI dan integrasi cerdas. Kami membantu mengubah proses manual berulang menjadi sistem 24/7 yang efisien.",
+    title: idDictionary.meta.ogTitle,
+    description: idDictionary.meta.ogDescription,
   },
   robots: {
     index: true,

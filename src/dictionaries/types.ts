@@ -9,8 +9,14 @@ export interface StudioDictionary {
             contact: string;
         };
     };
+    floatingWa: {
+        tooltip: string;
+        ariaLabel: string;
+    };
     navbar: {
         links: { label: string; href: string }[];
+        openMenuLabel: string;
+        closeMenuLabel: string;
     };
     hero: {
         headline: string;
@@ -18,12 +24,15 @@ export interface StudioDictionary {
         subheadline: string;
     };
     mockup: {
+        headerTitle: string;
+        statusLabel: string;
+        sampleBadge: string;
         efficiencyLabel: string;
         metrics: { label: string; value: number; time: string; color: string }[];
         badges: {
-            synced: string;
-            agent: string;
-            response: string;
+            active: { label: string; value: string };
+            automated: { label: string; value: string };
+            accuracy: { label: string; value: string };
         };
     };
     techStack: {
@@ -31,8 +40,10 @@ export interface StudioDictionary {
         subtitle: string;
     };
     problem: {
-        sectionTag: string;
         ctaButton: string;
+        jumpToLabel: string;
+        manualStamp: string;
+        costStat: string;
         chapters: {
             id: string;
             label: string;
@@ -60,6 +71,10 @@ export interface StudioDictionary {
     pricing: {
         headerTitle: string;
         headerSubtitle: string;
+        customPriceLabel: string;
+        perProjectSuffix: string;
+        selectButtonPrefix: string;
+        whatsappTemplate: string;
         plans: {
             name: string;
             price: string;

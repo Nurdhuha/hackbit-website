@@ -28,15 +28,12 @@ export default function PricingCard({
     badge,
     isPromo,
 }: PricingCardProps) {
-    const { dict, locale } = useLocale();
+    const { dict } = useLocale();
     const cardRef = useRef<HTMLDivElement>(null);
 
-    const waText =
-        locale === "en"
-            ? `Hello Hackbit Studio, I am interested in consulting regarding the ${name} solution.`
-            : `Halo Hackbit Studio, saya tertarik untuk konsultasi mengenai solusi ${name}.`;
-
-    const buttonLabel = locale === "en" ? `Select ${name}` : `Pilih ${name}`;
+    const waText = dict.pricing.whatsappTemplate.replace("{planName}", name);
+    const buttonLabel = `${dict.pricing.selectButtonPrefix} ${name}`;
+    const isCustomPrice = price === dict.pricing.customPriceLabel;
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
         const el = cardRef.current;
@@ -100,14 +97,14 @@ export default function PricingCard({
                     {price && (
                         <div className="flex items-baseline gap-1">
                             <span className="text-3xl sm:text-4xl font-black text-white tracking-tight tabular-nums">{price}</span>
-                            {price !== "Hubungi" && price !== "Contact" && (
-                                <span className="text-neutral-500 text-xs sm:text-sm">/project</span>
+                            {!isCustomPrice && (
+                                <span className="text-neutral-500 text-xs sm:text-sm">{dict.pricing.perProjectSuffix}</span>
                             )}
                         </div>
                     )}
                     {!price && (
                         <div className="flex items-baseline gap-1">
-                            <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">Custom</span>
+                            <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">{dict.pricing.customPriceLabel}</span>
                         </div>
                     )}
                 </div>

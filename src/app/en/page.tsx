@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
 import HomePage from "@/components/HomePage";
+import { enDictionary } from "@/dictionaries/en";
 
 export const metadata: Metadata = {
-    title: "Hackbit Studio - Custom Business Automation & AI Solutions",
-    description:
-        "Automate your business operations with intelligent AI workflows and seamless integrations. Transform manual tasks into scalable 24/7 systems.",
-    keywords: [
-        "business automation",
-        "custom automation agency",
-        "ai workflow automation",
-        "hackbit studio",
-        "system integration",
-        "operational efficiency",
-    ],
+    title: enDictionary.meta.title,
+    description: enDictionary.meta.description,
+    keywords: enDictionary.meta.keywords,
     alternates: {
         canonical: "https://hackbitstudio.com/en",
         languages: {
@@ -21,19 +14,17 @@ export const metadata: Metadata = {
         },
     },
     openGraph: {
-        title: "Hackbit Studio - Custom Business Automation & AI Solutions",
-        description:
-            "Automate your business operations with intelligent AI workflows and seamless integrations. Transform manual tasks into scalable 24/7 systems.",
+        title: enDictionary.meta.ogTitle,
+        description: enDictionary.meta.ogDescription,
         url: "https://hackbitstudio.com/en",
-        siteName: "Hackbit Studio",
-        locale: "en_US",
+        siteName: enDictionary.global.brandName,
+        locale: enDictionary.meta.locale,
         type: "website",
     },
     twitter: {
         card: "summary_large_image",
-        title: "Hackbit Studio - Custom Business Automation & AI Solutions",
-        description:
-            "Automate your business operations with intelligent AI workflows and seamless integrations. Transform manual tasks into scalable 24/7 systems.",
+        title: enDictionary.meta.ogTitle,
+        description: enDictionary.meta.ogDescription,
     },
 };
 

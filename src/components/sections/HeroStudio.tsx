@@ -66,9 +66,11 @@ export default function HeroStudio() {
                             animate="visible"
                         >
                             {dict.hero.headline.split(" ").map((word, i) => {
-                                const isHighlighted = dict.hero.highlightWords.some((hw) =>
-                                    word.toLowerCase().includes(hw.toLowerCase().replace(/[^a-zA-Z]/g, ""))
-                                );
+                                const cleanWord = word.toLowerCase().replace(/[^a-z0-9/]/g, "");
+                                const isHighlighted = dict.hero.highlightWords.some((hw) => {
+                                    const cleanHw = hw.toLowerCase().replace(/[^a-z0-9/]/g, "");
+                                    return cleanHw.length > 0 && cleanWord === cleanHw;
+                                });
                                 return (
                                     <span
                                         key={i}

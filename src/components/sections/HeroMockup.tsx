@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, animate, MotionValue } from "framer-motion";
 import { Bot, Clock, CheckCircle2 } from "lucide-react";
+import { useLocale } from "@/context/LocaleContext";
 
 // Animated circular progress meter with ref-based numeric count-up (zero per-frame re-renders)
-function EfficiencyMeter() {
+function EfficiencyMeter({ label, decimalSeparator }: { label: string; decimalSeparator: string }) {
     const radius = 36;
     const circumference = 2 * Math.PI * radius;
     const wholeRef = useRef<HTMLSpanElement>(null);
@@ -19,11 +20,11 @@ function EfficiencyMeter() {
             onUpdate: (latest) => {
                 const [whole, decimal] = latest.toFixed(1).split(".");
                 if (wholeRef.current) wholeRef.current.textContent = whole;
-                if (decimalRef.current) decimalRef.current.textContent = `.${decimal}`;
+                if (decimalRef.current) decimalRef.current.textContent = `${decimalSeparator}${decimal}`;
             },
         });
         return () => controls.stop();
-    }, []);
+    }, [decimalSeparator]);
 
     return (
         <div className="flex flex-col items-center gap-1">
@@ -56,7 +57,7 @@ function EfficiencyMeter() {
                 <div className="absolute inset-0 flex items-center justify-center flex-col">
                     <span className="text-2xl font-bold text-white font-mono leading-none tabular-nums">
                         <span ref={wholeRef}>99</span>
-                        <span ref={decimalRef} className="text-sm">.9</span>
+                        <span ref={decimalRef} className="text-sm">{decimalSeparator}9</span>
                     </span>
                     <span className="text-[8px] text-brand-green font-bold">%</span>
                 </div>
@@ -67,23 +68,21 @@ function EfficiencyMeter() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.9 }}
             >
-                Efficiency
+                {label}
             </motion.span>
         </div>
     );
 }
 
 // Animated automation metric bars
-const automationMetrics = [
-    { label: "TASKS", value: 0.9, time: "12k+", color: "#76fd0f" },
-    { label: "HOURS", value: 0.75, time: "140h+", color: "#3ddb1a" },
-    { label: "ERROR", value: 0.05, time: "0.01%", color: "#22c55e" },
-];
-
-function AutomationBars() {
+function AutomationBars({
+    metrics,
+}: {
+    metrics: { label: string; value: number; time: string; color: string }[];
+}) {
     return (
         <div className="flex flex-col gap-2.5 flex-1">
-            {automationMetrics.map((metric, i) => (
+            {metrics.map((metric, i) => (
                 <div key={metric.label} className="flex items-center gap-2">
                     <span className="text-[10px] text-neutral-500 font-mono w-10 shrink-0">{metric.label}</span>
                     <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
@@ -217,6 +216,8 @@ function FloatingBadge({
 }
 
 export default function HeroMockup() {
+    const { dict, locale } = useLocale();
+    const decimalSeparator = locale === "id" ? "," : ".";
     // Pointer-tracked 3D spring parallax around resting (-8deg, 4deg) tilt
     const pointerX = useMotionValue(0);
     const pointerY = useMotionValue(0);
@@ -301,7 +302,10 @@ export default function HeroMockup() {
                                         <div className="w-4 h-4 rounded-sm bg-brand-green/20 flex items-center justify-center">
                                             <Bot className="w-2.5 h-2.5 text-brand-green" />
                                         </div>
-                                        <span className="text-[10px] text-white font-semibold">Automation Dashboard</span>
+                                        <span className="text-[10px] text-white font-semibold">{dict.mockup.headerTitle}</span>
+                                        <span className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[8px] font-mono uppercase tracking-wider text-neutral-400">
+                                            {dict.mockup.sampleBadge}
+                                        </span>
                                     </div>
                                     <div className="flex items-center gap-1.5">
                                         <motion.div
@@ -309,14 +313,17 @@ export default function HeroMockup() {
                                             animate={{ opacity: [1, 0.3, 1] }}
                                             transition={{ duration: 1.8, repeat: Infinity }}
                                         />
-                                        <span className="text-[9px] text-neutral-400 font-mono">System Live</span>
+                                        <span className="text-[9px] text-neutral-400 font-mono">{dict.mockup.statusLabel}</span>
                                     </div>
                                 </motion.div>
 
                                 {/* Metrics Row */}
                                 <div className="flex gap-3 items-start flex-1">
-                                    <EfficiencyMeter />
-                                    <AutomationBars />
+                                    <EfficiencyMeter
+                                        label={dict.mockup.efficiencyLabel}
+                                        decimalSeparator={decimalSeparator}
+                                    />
+                                    <AutomationBars metrics={dict.mockup.metrics} />
                                 </div>
 
                                 {/* Code Snippet */}
@@ -341,8 +348,8 @@ export default function HeroMockup() {
                         <Clock className="w-3.5 h-3.5 text-brand-green" />
                     </div>
                 }
-                label="Active"
-                value="24/7/365"
+                label={dict.mockup.badges.active.label}
+                value={dict.mockup.badges.active.value}
                 className="-bottom-4 -left-4 sm:-bottom-6 sm:-left-6"
                 delay={0.7}
                 floatDuration={5}
@@ -356,8 +363,8 @@ export default function HeroMockup() {
                         <Bot className="w-3.5 h-3.5 text-blue-400" />
                     </div>
                 }
-                label="Automated"
-                value="10k+ Tasks"
+                label={dict.mockup.badges.automated.label}
+                value={dict.mockup.badges.automated.value}
                 className="-top-4 -right-2 sm:-top-6 sm:-right-4"
                 delay={0.9}
                 floatDuration={6}
@@ -371,8 +378,8 @@ export default function HeroMockup() {
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                     </div>
                 }
-                label="Accuracy"
-                value="99.99%"
+                label={dict.mockup.badges.accuracy.label}
+                value={dict.mockup.badges.accuracy.value}
                 className="top-1/2 -right-4 sm:-right-8 -translate-y-1/2 hidden sm:flex"
                 delay={1.1}
                 floatDuration={7}

@@ -60,12 +60,14 @@ function ProgressDot({
     activeChapter,
     theme,
     label,
+    jumpToLabel,
     onSelect,
 }: {
     index: number;
     activeChapter: number;
     theme: keyof typeof themeConfig;
     label: string;
+    jumpToLabel: string;
     onSelect: (index: number) => void;
 }) {
     const cfg = themeConfig[theme];
@@ -76,7 +78,7 @@ function ProgressDot({
             type="button"
             onClick={() => onSelect(index)}
             className="group relative flex items-center gap-3 py-1.5 cursor-pointer focus-visible:outline-none"
-            aria-label={`Jump to ${label}`}
+            aria-label={`${jumpToLabel} ${label}`}
         >
             <motion.span
                 animate={{
@@ -218,27 +220,24 @@ function MobileVisualItem({
 
 // Manual Process Overhead
 function ManualProcessVisual() {
+    const { dict } = useLocale();
     return (
         <div className="flex flex-col items-center justify-center p-4 sm:p-12 bg-red-950/20 rounded-2xl sm:rounded-3xl border border-red-500/20 backdrop-blur-md shadow-2xl w-full max-w-[240px] sm:max-w-sm">
             <Clock className="w-8 h-8 sm:w-16 sm:h-16 text-red-500 mb-3 sm:mb-8 opacity-40 animate-spin-slow" />
             <div className="relative flex items-center justify-center">
                 <div className="absolute inset-0 bg-red-500/20 blur-3xl animate-pulse rounded-full" />
-                <div className="relative w-20 h-20 sm:w-32 sm:h-32 rounded-full border-4 border-red-500/30 flex items-center justify-center">
+                <div className="relative w-20 h-20 sm:w-32 sm:h-32 rounded-full border-4 border-red-500/30 flex items-center justify-center px-2">
                     <motion.span
-                        className="text-lg sm:text-2xl font-black text-red-500 glitch-text text-center leading-tight"
+                        className="text-sm sm:text-xl font-black text-red-500 glitch-text text-center leading-tight whitespace-pre-line"
                         animate={{ opacity: [1, 0.55, 1] }}
                         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                     >
-                        TOO
-                        <br />
-                        SLOW
+                        {dict.problem.manualStamp}
                     </motion.span>
                 </div>
             </div>
-            <p className="mt-3 sm:mt-8 text-red-400 font-mono text-[9px] sm:text-[10px] tracking-[0.3em] uppercase text-center">
-                MANUAL PROCESS
-                <br />
-                OVERLOAD
+            <p className="mt-3 sm:mt-8 text-red-400 font-mono text-[9px] sm:text-[10px] tracking-[0.3em] uppercase text-center whitespace-pre-line">
+                {dict.problem.chapters[0]?.visualBadge}
             </p>
         </div>
     );
@@ -246,6 +245,7 @@ function ManualProcessVisual() {
 
 // Revenue Drop — Bars trigger when chapter becomes active
 function RevenueDropVisual({ isActive }: { isActive: boolean }) {
+    const { dict } = useLocale();
     const barHeights = [40, 70, 50, 90, 30, 10];
 
     return (
@@ -274,14 +274,14 @@ function RevenueDropVisual({ isActive }: { isActive: boolean }) {
                 </motion.div>
                 <div>
                     <motion.p
-                        className="text-orange-500 font-black text-2xl sm:text-3xl leading-none tabular-nums"
+                        className="text-orange-500 font-black text-xl sm:text-2xl leading-none uppercase tracking-tight"
                         animate={{ opacity: [1, 0.55, 1] }}
                         transition={{ duration: 1.5, repeat: Infinity }}
                     >
-                        -30%
+                        {dict.problem.costStat}
                     </motion.p>
-                    <p className="text-orange-400/60 text-[10px] font-mono tracking-tighter mt-1 uppercase">
-                        WASTED TIME
+                    <p className="text-orange-400/70 text-[10px] font-mono tracking-wider mt-1 uppercase">
+                        {dict.problem.chapters[1]?.visualBadge}
                     </p>
                 </div>
             </div>
@@ -423,6 +423,7 @@ export default function ProblemAgitation() {
                                             activeChapter={activeChapter}
                                             theme={ch.theme}
                                             label={ch.label}
+                                            jumpToLabel={dict.problem.jumpToLabel}
                                             onSelect={scrollToChapter}
                                         />
                                     ))}

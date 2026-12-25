@@ -89,19 +89,19 @@ export default function AutomationExplanation() {
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
                                                 <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 text-green-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-neutral-300">
-                                                    {dict.automation.stage1Items[0]?.name || "WhatsApp & Chat"}
+                                                    {dict.automation.stage1Items[0]?.name}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
                                                 <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-neutral-300">
-                                                    {dict.automation.stage1Items[1]?.name || "Google Sheets"}
+                                                    {dict.automation.stage1Items[1]?.name}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
                                                 <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-neutral-300">
-                                                    {dict.automation.stage1Items[2]?.name || "Email & Web Forms"}
+                                                    {dict.automation.stage1Items[2]?.name}
                                                 </span>
                                             </div>
                                         </div>
@@ -185,19 +185,19 @@ export default function AutomationExplanation() {
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
                                                 <LineChart className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-neutral-300">
-                                                    {dict.automation.stage3Items[0]?.name || "Dashboard Real-time"}
+                                                    {dict.automation.stage3Items[0]?.name}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
                                                 <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-neutral-300">
-                                                    {dict.automation.stage3Items[1]?.name || "Notifikasi Otomatis"}
+                                                    {dict.automation.stage3Items[1]?.name}
                                                 </span>
                                             </div>
                                             <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
                                                 <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-neutral-300">
-                                                    {dict.automation.stage3Items[2]?.name || "Generate Invoice"}
+                                                    {dict.automation.stage3Items[2]?.name}
                                                 </span>
                                             </div>
                                         </div>
