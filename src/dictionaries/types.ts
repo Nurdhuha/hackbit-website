@@ -28,6 +28,20 @@ export interface StudioDictionary {
         statusLabel: string;
         sampleBadge: string;
         efficiencyLabel: string;
+        modeManual: string;
+        modeAutomated: string;
+        inputEdgeLabel: string;
+        outputEdgeLabel: string;
+        compression: {
+            eyebrow: string;
+            fromCount: string;
+            toCount: string;
+            unit: string;
+            manualLabel: string;
+            manualSteps: string[];
+            automatedLabel: string;
+            automatedSummary: string;
+        };
         metrics: { label: string; value: number; time: string; color: string }[];
         badges: {
             active: { label: string; value: string };

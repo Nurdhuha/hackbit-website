@@ -52,12 +52,12 @@ export default function HeroStudio() {
             />
 
             <Container className="relative z-10">
-                <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                     {/* Text Content */}
-                    <div className="flex-1 min-w-0 text-center lg:text-left">
+                    <div className="lg:col-span-5 min-w-0 text-center lg:text-left">
                         {/* Crisp Per-Word Masked Slide-Up */}
                         <motion.h1
-                            className="text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tight text-white mb-6 leading-[1.08]"
+                            className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-bold tracking-tight text-white mb-6 leading-[1.08]"
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
@@ -116,8 +116,10 @@ export default function HeroStudio() {
                         </motion.div>
                     </div>
 
-                    {/* Visual Content — Pointer-Tracked 3D Animated Mockup */}
-                    <HeroMockup />
+                    {/* Visual Content — Process-Compression 3D Studio Bezel */}
+                    <div className="lg:col-span-7 min-w-0 w-full">
+                        <HeroMockup />
+                    </div>
                 </div>
             </Container>
         </section>

@@ -5,7 +5,10 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { disposeScene } from "@/lib/webgl";
 
+export type HeroFlowMode = "manual" | "automated";
+
 interface HeroAutomationSceneProps {
+    modeRef?: React.RefObject<HeroFlowMode>;
     onContextLost?: () => void;
 }
 
@@ -18,9 +21,10 @@ interface PacketState {
 /**
  * Procedural obsidian & #76fd0f automation node topology:
  * 3 input nodes -> curved spline pipelines -> central routing hub -> 3 output nodes
- * with instanced data packets, damped pointer parallax, and offscreen pausing.
+ * with instanced data packets, damped pointer parallax, offscreen pausing,
+ * and smooth Manual vs Automated mode transitions via modeRef.
  */
-export default function HeroAutomationScene({ onContextLost }: HeroAutomationSceneProps) {
+export default function HeroAutomationScene({ modeRef, onContextLost }: HeroAutomationSceneProps) {
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -179,10 +183,8 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         hubGroup.add(hubRing2);
 
         const coreGeo = new THREE.OctahedronGeometry(0.46, 0);
-        const coreMesh = new THREE.Mesh(
-            coreGeo,
-            new THREE.MeshBasicMaterial({ color: 0x76fd0f, wireframe: true })
-        );
+        const coreWireMat = new THREE.MeshBasicMaterial({ color: 0x76fd0f, wireframe: true });
+        const coreMesh = new THREE.Mesh(coreGeo, coreWireMat);
         hubGroup.add(coreMesh);
 
         const innerSeed = new THREE.Mesh(
@@ -279,6 +281,12 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         const dummy = new THREE.Object3D();
         const tempPos = new THREE.Vector3();
 
+        // Reusable color objects for smooth zero-allocation Manual <-> Automated lerping
+        const colorAuto = new THREE.Color(0x76fd0f);
+        const colorManual = new THREE.Color(0xf59e0b);
+        const activeColor = colorAuto.clone();
+        let modeBlend = 1; // 1 = automated, 0 = manual
+
         // Pointer parallax state (fine pointers only)
         const targetRot = { x: 0.08, y: -0.14 };
         const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -326,32 +334,52 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
             lastTime = now;
             elapsed += dt;
 
+            // Smooth mode transition (1 = automated, 0 = manual)
+            const targetBlend = modeRef?.current === "manual" ? 0 : 1;
+            modeBlend += (targetBlend - modeBlend) * Math.min(dt * 5.0, 1);
+
+            activeColor.copy(colorManual).lerp(colorAuto, modeBlend);
+            greenAccentMat.color.copy(activeColor);
+            greenWireMat.color.copy(activeColor);
+            greenWireMat.opacity = 0.22 + modeBlend * 0.34;
+            coreWireMat.color.copy(activeColor);
+            pipeInnerMat.color.copy(activeColor);
+            pipeInnerMat.opacity = 0.14 + modeBlend * 0.24;
+            ringInnerMat.color.copy(activeColor);
+            ringInnerMat.opacity = 0.12 + modeBlend * 0.2;
+            packetMat.color.copy(activeColor);
+            hubGlowLight.color.copy(activeColor);
+            hubGlowLight.intensity = 1.4 + modeBlend * 2.2;
+
+            const speedFactor = 0.38 + modeBlend * 0.62;
+
             // Damped pointer parallax
             world.rotation.y += (targetRot.y - world.rotation.y) * Math.min(dt * 4.5, 1);
             world.rotation.x += (targetRot.x - world.rotation.x) * Math.min(dt * 4.5, 1);
             world.position.y = Math.sin(elapsed * 0.9) * 0.12;
 
-            // Hub rotations
-            hubRing.rotation.z += dt * 0.55;
-            hubRing2.rotation.z -= dt * 0.35;
-            coreMesh.rotation.y += dt * 0.7;
-            coreMesh.rotation.x += dt * 0.32;
-            innerSeed.rotation.y -= dt * 1.1;
+            // Hub rotations accelerate in automated mode
+            hubRing.rotation.z += dt * (0.2 + modeBlend * 0.45);
+            hubRing2.rotation.z -= dt * (0.14 + modeBlend * 0.25);
+            coreMesh.rotation.y += dt * (0.25 + modeBlend * 0.55);
+            coreMesh.rotation.x += dt * (0.12 + modeBlend * 0.25);
+            innerSeed.rotation.y -= dt * (0.4 + modeBlend * 0.8);
 
-            // Subtle satellite bob
+            // Subtle satellite drift (slightly less synchronized in manual mode)
+            const driftAmp = 0.12 - modeBlend * 0.05;
             for (let i = 0; i < nodeGroups.length; i++) {
                 const g = nodeGroups[i];
                 const baseY = i < 3 ? inputPositions[i].y : outputPositions[i - 3].y;
-                g.position.y = baseY + Math.sin(elapsed * 1.3 + i * 0.9) * 0.07;
+                g.position.y = baseY + Math.sin(elapsed * (1.1 + (1 - modeBlend) * 0.5) + i * 0.9) * driftAmp;
             }
 
             // Advance instanced packets along curves
             for (let i = 0; i < packetStates.length; i++) {
                 const state = packetStates[i];
-                state.t = (state.t + dt * state.speed) % 1;
+                state.t = (state.t + dt * state.speed * speedFactor) % 1;
                 curves[state.curveIndex].getPointAt(state.t, tempPos);
                 const edgeFade = Math.sin(state.t * Math.PI);
-                const scale = 0.55 + edgeFade * 0.75;
+                const scale = (0.45 + modeBlend * 0.15) + edgeFade * (0.55 + modeBlend * 0.25);
                 dummy.position.copy(tempPos);
                 dummy.scale.setScalar(scale);
                 dummy.updateMatrix();
@@ -409,7 +437,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
                 container.removeChild(renderer.domElement);
             }
         };
-    }, [onContextLost]);
+    }, [modeRef, onContextLost]);
 
     return <div ref={containerRef} className="w-full h-full" aria-hidden="true" />;
 }
