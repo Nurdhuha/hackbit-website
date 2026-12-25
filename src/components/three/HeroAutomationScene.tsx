@@ -2,26 +2,161 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { disposeScene } from "@/lib/webgl";
 
 interface HeroAutomationSceneProps {
     onContextLost?: () => void;
 }
 
-interface PacketState {
-    curveIndex: number;
-    t: number;
-    speed: number;
+/**
+ * Generates a procedural dark-studio PMREM environment map with crisp
+ * silver-white softboxes and one subtle #76fd0f rim strip so metallic
+ * obsidian surfaces catch real sweeping specular highlights (zero HDR fetch).
+ */
+function buildStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x050608);
+
+    const addSoftbox = (
+        color: number,
+        intensity: number,
+        w: number,
+        h: number,
+        pos: [number, number, number],
+        lookAt: [number, number, number] = [0, 0, 0]
+    ) => {
+        const mat = new THREE.MeshBasicMaterial({
+            color: new THREE.Color(color).multiplyScalar(intensity),
+            side: THREE.DoubleSide,
+        });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+        mesh.position.set(...pos);
+        mesh.lookAt(...lookAt);
+        envScene.add(mesh);
+    };
+
+    // High-contrast architectural softbox strips for liquid-chrome edge sheen
+    addSoftbox(0xffffff, 2.8, 10, 2.2, [0, 6.5, 2.5]);
+    addSoftbox(0xe4e4e7, 2.1, 2.4, 9, [-7, 1.5, 4]);
+    addSoftbox(0xd4d4d8, 1.8, 2.2, 8, [7, -1, 3.5]);
+    addSoftbox(0xa1a1aa, 1.4, 9, 1.6, [0, -6, 2]);
+    // Signature single lime-green reflection strip
+    addSoftbox(0x76fd0f, 2.5, 8.5, 1.35, [2.5, 2.2, -6.5]);
+    addSoftbox(0x76fd0f, 1.35, 6.0, 0.9, [-4, -3.2, -5.5]);
+
+    const envTarget = pmrem.fromScene(envScene, 0.04);
+    disposeScene(envScene);
+    pmrem.dispose();
+    return envTarget;
 }
 
 /**
- * Interactive frameless Three.js automation cube cluster:
- * - Sculpted larger cubes framed tightly inside responsive camera bounds (zero crop)
- * - Cascading Input -> Hub -> Output living wave
- * - Triple tourbillon orbital rings + drifting ambient micro-particles (1 draw call)
- * - Raycast hover highlights cube edges, flashes indicator, speeds connected lane
- * - Click/tap kinetic spin surge & glow boost + pointer drag-to-orbit with spring damping
+ * Builds a smooth Torus(2, 3) knot curve slightly sculpted for dramatic 3D balance.
+ */
+function createKnotPoint(t: number, out: THREE.Vector3, radialOffset = 0, twistOffset = 0): THREE.Vector3 {
+    const p = 2;
+    const q = 3;
+    const phi = t * Math.PI * 2;
+    const baseR = 1.55 + 0.58 * Math.cos(q * phi);
+    const x = baseR * Math.cos(p * phi);
+    const y = baseR * Math.sin(p * phi);
+    const z = 0.68 * Math.sin(q * phi);
+
+    out.set(x, y, z);
+
+    if (radialOffset !== 0) {
+        // Braided perpendicular spiral around the main knot spine
+        const nextPhi = phi + 0.008;
+        const nR = 1.55 + 0.58 * Math.cos(q * nextPhi);
+        const tangent = new THREE.Vector3(
+            nR * Math.cos(p * nextPhi) - x,
+            nR * Math.sin(p * nextPhi) - y,
+            0.68 * Math.sin(q * nextPhi) - z
+        ).normalize();
+
+        const up = Math.abs(tangent.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+        const normal = new THREE.Vector3().crossVectors(tangent, up).normalize();
+        const binormal = new THREE.Vector3().crossVectors(tangent, normal).normalize();
+
+        const braidAngle = phi * 5 + twistOffset;
+        out.addScaledVector(normal, Math.cos(braidAngle) * radialOffset);
+        out.addScaledVector(binormal, Math.sin(braidAngle) * radialOffset);
+    }
+
+    return out;
+}
+
+const FIBER_VERTEX = /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+`;
+
+const FIBER_FRAGMENT = /* glsl */ `
+    uniform float uTime;
+    uniform float uSpeed;
+    uniform float uOffset;
+    uniform float uEnergy;
+    uniform vec3 uColorBase;
+    uniform vec3 uColorGlow;
+    uniform vec3 uColorHead;
+    varying vec2 vUv;
+
+    void main() {
+        // Seamless looping coordinate along the closed knot tube
+        float flow = fract(vUv.x * 2.0 - uTime * uSpeed + uOffset);
+
+        // Sharp comet head + soft trailing tail
+        float tail = smoothstep(0.32, 0.94, flow) * smoothstep(1.0, 0.96, flow);
+        float head = pow(smoothstep(0.82, 0.975, flow), 4.0) * smoothstep(1.0, 0.975, flow);
+
+        // Secondary subtle counter-pulse for organic depth
+        float flow2 = fract(vUv.x * 3.0 - uTime * (uSpeed * 0.65) + uOffset + 0.5);
+        float trail2 = smoothstep(0.55, 0.95, flow2) * smoothstep(1.0, 0.97, flow2) * 0.45;
+
+        float brightness = tail + trail2 + head * (1.2 + uEnergy * 0.9);
+        vec3 col = mix(uColorBase, uColorGlow, clamp(tail * 1.15 + trail2, 0.0, 1.0));
+        col = mix(col, uColorHead, clamp(head * (1.0 + uEnergy * 0.45), 0.0, 1.0));
+
+        float alpha = clamp(0.14 + brightness * (0.78 + uEnergy * 0.25), 0.0, 1.0);
+        gl_FragColor = vec4(col, alpha);
+    }
+`;
+
+const RIBBON_RIB_VERTEX = /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+`;
+
+const RIBBON_RIB_FRAGMENT = /* glsl */ `
+    uniform float uTime;
+    uniform float uEnergy;
+    varying vec2 vUv;
+
+    void main() {
+        float scan = fract(vUv.x * 6.0 - uTime * 0.18);
+        float gleam = smoothstep(0.76, 0.95, scan) * smoothstep(1.0, 0.96, scan);
+        vec3 base = vec3(0.16, 0.18, 0.21);
+        vec3 accent = vec3(0.463, 0.992, 0.059);
+        vec3 col = mix(base, accent, gleam * (0.55 + uEnergy * 0.4));
+        float alpha = 0.24 + gleam * 0.58;
+        gl_FragColor = vec4(col, alpha);
+    }
+`;
+
+/**
+ * Kinetic Optical Flow Ribbon:
+ * Continuous liquid-obsidian Torus(2,3) knot with procedural PMREM studio reflections,
+ * 5 braided GLSL optical fiber strands with racing light streaks, structural chrome ribs,
+ * drifting depth motes, velocity-reactive pointer tilt, click energy surge, and drag-to-orbit.
  */
 export default function HeroAutomationScene({ onContextLost }: HeroAutomationSceneProps) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -37,12 +172,12 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         const width = container.clientWidth || 560;
         const height = container.clientHeight || 420;
 
-        // Tuned Z distance keeps larger cubes bold and filling the frame without clipping
+        // Tuned camera Z so the full ribbon sculpture fills cleanly with zero clipping
         const getResponsiveCameraZ = (aspect: number) =>
-            aspect < 1.15 ? 11.6 : aspect < 1.38 ? 10.3 : aspect < 1.6 ? 9.5 : 9.0;
+            aspect < 1.15 ? 8.2 : aspect < 1.4 ? 7.6 : 7.15;
 
-        const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-        camera.position.set(0, 0.95, getResponsiveCameraZ(width / height));
+        const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+        camera.position.set(0, 0.35, getResponsiveCameraZ(width / height));
         camera.lookAt(0, 0, 0);
 
         let renderer: THREE.WebGLRenderer;
@@ -60,7 +195,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         renderer.setPixelRatio(maxDpr);
         renderer.setSize(width, height, false);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.2;
+        renderer.toneMappingExposure = 1.18;
         renderer.domElement.style.width = "100%";
         renderer.domElement.style.height = "100%";
         renderer.domElement.style.display = "block";
@@ -68,381 +203,207 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         renderer.domElement.style.userSelect = "none";
         container.appendChild(renderer.domElement);
 
-        // Studio lighting to sculpt graphite bevels
-        scene.add(new THREE.HemisphereLight(0xf4f4f5, 0x0a0b0e, 1.1));
+        // Procedural PMREM studio environment for real obsidian chrome reflections
+        const envTarget = buildStudioEnvironment(renderer);
+        scene.environment = envTarget.texture;
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 2.9);
-        keyLight.position.set(5, 6.5, 5.5);
+        // Crisp accent lights to complement PMREM reflections
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(4, 6, 5);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xd4d4d8, 1.9);
-        rimLight.position.set(-5.5, 2.4, -4);
+        const rimLight = new THREE.PointLight(0x76fd0f, 3.2, 10, 1.5);
+        rimLight.position.set(0, 0.6, 2.2);
         scene.add(rimLight);
 
-        const underRim = new THREE.DirectionalLight(0x76fd0f, 0.65);
-        underRim.position.set(0, -5, 2);
-        scene.add(underRim);
-
-        const hubGlowLight = new THREE.PointLight(0x76fd0f, 3.8, 9, 1.7);
-        hubGlowLight.position.set(0, 0.15, 0.6);
-        scene.add(hubGlowLight);
-
         const world = new THREE.Group();
-        const baseRotX = 0.12;
-        const baseRotY = -0.14;
-        world.rotation.set(baseRotX, baseRotY, 0);
+        const baseRotX = 0.42;
+        const baseRotY = -0.3;
+        world.rotation.set(baseRotX, baseRotY, 0.18);
         scene.add(world);
 
-        // Shared materials
-        const graphiteMat = new THREE.MeshStandardMaterial({
-            color: 0x1e2128,
-            metalness: 0.78,
-            roughness: 0.25,
-        });
-
-        const darkCoreMat = new THREE.MeshStandardMaterial({
-            color: 0x12141a,
-            metalness: 0.88,
-            roughness: 0.2,
-        });
-
-        const greenAccentMat = new THREE.MeshBasicMaterial({ color: 0x76fd0f });
-        const subtleWireColor = new THREE.Color(0x525866);
-        const brightWireColor = new THREE.Color(0x76fd0f);
-        const whiteFlashColor = new THREE.Color(0xffffff);
-
-        const pipeShellMat = new THREE.MeshStandardMaterial({
-            color: 0x2a2e38,
-            metalness: 0.72,
-            roughness: 0.36,
-            transparent: true,
-            opacity: 0.9,
-        });
-
-        // Subtle drifting ambient micro-particles for spatial depth (1 draw call)
-        const particleCount = 48;
-        const particlePositions = new Float32Array(particleCount * 3);
-        const particleBaseY = new Float32Array(particleCount);
-        const particlePhase = new Float32Array(particleCount);
-        for (let i = 0; i < particleCount; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const radius = 1.8 + Math.random() * 2.8;
-            particlePositions[i * 3] = Math.cos(angle) * radius;
-            const y = (Math.random() - 0.5) * 3.4;
-            particlePositions[i * 3 + 1] = y;
-            particleBaseY[i] = y;
-            particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 2.6;
-            particlePhase[i] = Math.random() * Math.PI * 2;
+        // Build main closed spine curve
+        const spineSamples = 180;
+        const spinePoints: THREE.Vector3[] = [];
+        for (let i = 0; i < spineSamples; i++) {
+            spinePoints.push(createKnotPoint(i / spineSamples, new THREE.Vector3()));
         }
-        const particleGeo = new THREE.BufferGeometry();
-        particleGeo.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-        const particleMat = new THREE.PointsMaterial({
-            color: 0x76fd0f,
-            size: 0.045,
+        const spineCurve = new THREE.CatmullRomCurve3(spinePoints, true, "centripetal");
+
+        // 1. Primary sculpted liquid-obsidian metallic core band
+        const coreGeo = new THREE.TubeGeometry(spineCurve, 220, 0.21, 20, true);
+        const coreMat = new THREE.MeshPhysicalMaterial({
+            color: 0x0e1015,
+            metalness: 0.94,
+            roughness: 0.15,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.1,
+            reflectivity: 1.0,
+        });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        world.add(coreMesh);
+
+        // 2. Outer translucent dark-glass structural sheath with gleaming GLSL rib ticks
+        const ribGeo = new THREE.TubeGeometry(spineCurve, 200, 0.275, 16, true);
+        const ribMat = new THREE.ShaderMaterial({
+            vertexShader: RIBBON_RIB_VERTEX,
+            fragmentShader: RIBBON_RIB_FRAGMENT,
             transparent: true,
-            opacity: 0.42,
             depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            uniforms: {
+                uTime: { value: 0 },
+                uEnergy: { value: 0 },
+            },
         });
-        const ambientParticles = new THREE.Points(particleGeo, particleMat);
-        world.add(ambientParticles);
+        const ribMesh = new THREE.Mesh(ribGeo, ribMat);
+        world.add(ribMesh);
 
-        // Grounding halo rings beneath cluster
-        const ringOuter = new THREE.Mesh(
-            new THREE.RingGeometry(2.35, 2.375, 72),
-            new THREE.MeshBasicMaterial({
-                color: 0x3f444d,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.42,
-            })
-        );
-        ringOuter.rotation.x = -Math.PI / 2;
-        ringOuter.position.y = -1.72;
-        world.add(ringOuter);
-
-        const ringInner = new THREE.Mesh(
-            new THREE.RingGeometry(1.38, 1.405, 72),
-            new THREE.MeshBasicMaterial({
-                color: 0x76fd0f,
-                side: THREE.DoubleSide,
-                transparent: true,
-                opacity: 0.34,
-            })
-        );
-        ringInner.rotation.x = -Math.PI / 2;
-        ringInner.position.y = -1.71;
-        world.add(ringInner);
-
-        // Central Orchestrator Hub (interactive index = -1)
-        const hubGroup = new THREE.Group();
-        world.add(hubGroup);
-
-        const hubOuterGeo = new RoundedBoxGeometry(1.92, 1.92, 1.92, 4, 0.2);
-        const hubOuterMesh = new THREE.Mesh(hubOuterGeo, darkCoreMat);
-        hubOuterMesh.userData = { nodeIndex: -1 };
-        hubGroup.add(hubOuterMesh);
-
-        const hubEdgeMat = new THREE.LineBasicMaterial({
-            color: 0x5f6675,
-            transparent: true,
-            opacity: 0.8,
-        });
-        const hubEdges = new THREE.LineSegments(new THREE.EdgesGeometry(hubOuterGeo), hubEdgeMat);
-        hubEdges.scale.setScalar(1.012);
-        hubGroup.add(hubEdges);
-
-        // Triple tourbillon-style orbital rings around the hub
-        const hubRing1 = new THREE.Mesh(
-            new THREE.TorusGeometry(1.34, 0.024, 12, 72),
-            greenAccentMat
-        );
-        hubRing1.rotation.x = Math.PI / 2.55;
-        hubGroup.add(hubRing1);
-
-        const hubRing2 = new THREE.Mesh(
-            new THREE.TorusGeometry(1.56, 0.013, 10, 72),
-            new THREE.MeshBasicMaterial({
-                color: 0x71717a,
-                transparent: true,
-                opacity: 0.65,
-            })
-        );
-        hubRing2.rotation.y = Math.PI / 3;
-        hubRing2.rotation.x = -Math.PI / 4.2;
-        hubGroup.add(hubRing2);
-
-        const hubRing3 = new THREE.Mesh(
-            new THREE.TorusGeometry(1.74, 0.01, 8, 72),
-            new THREE.MeshBasicMaterial({
-                color: 0x76fd0f,
-                transparent: true,
-                opacity: 0.28,
-            })
-        );
-        hubRing3.rotation.x = Math.PI / 1.85;
-        hubRing3.rotation.z = Math.PI / 5;
-        hubGroup.add(hubRing3);
-
-        const coreWire = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.58, 0),
-            new THREE.MeshBasicMaterial({ color: 0x76fd0f, wireframe: true })
-        );
-        hubGroup.add(coreWire);
-
-        const innerSeed = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.25, 0),
-            greenAccentMat
-        );
-        hubGroup.add(innerSeed);
-
-        // Larger satellite cubes tucked compactly so whole cluster stays bold and uncropped
-        const inputPositions = [
-            new THREE.Vector3(-2.68, 1.24, -0.28),
-            new THREE.Vector3(-2.85, 0.0, 0.38),
-            new THREE.Vector3(-2.68, -1.24, -0.18),
+        // 3. 5 Braided GLSL optical fiber strands racing endlessly along the knot
+        const fiberConfigs = [
+            { radius: 0.305, twist: 0, tubeR: 0.022, speed: 0.22, offset: 0.0, glow: 0x76fd0f, head: 0xf4ffe8 },
+            { radius: 0.305, twist: (Math.PI * 2) / 5, tubeR: 0.014, speed: 0.19, offset: 0.38, glow: 0xd4d4d8, head: 0xffffff },
+            { radius: 0.315, twist: (Math.PI * 4) / 5, tubeR: 0.02, speed: 0.27, offset: 0.72, glow: 0x76fd0f, head: 0xeaffd0 },
+            { radius: 0.305, twist: (Math.PI * 6) / 5, tubeR: 0.013, speed: 0.17, offset: 0.19, glow: 0xa1a1aa, head: 0xf4f4f5 },
+            { radius: 0.32, twist: (Math.PI * 8) / 5, tubeR: 0.018, speed: 0.25, offset: 0.56, glow: 0x76fd0f, head: 0xffffff },
         ];
 
-        const outputPositions = [
-            new THREE.Vector3(2.68, 1.24, -0.18),
-            new THREE.Vector3(2.85, 0.0, 0.38),
-            new THREE.Vector3(2.68, -1.24, -0.28),
-        ];
+        const fiberMats: THREE.ShaderMaterial[] = [];
 
-        const allPositions = [...inputPositions, ...outputPositions];
-        const nodeBoxGeo = new RoundedBoxGeometry(0.96, 0.96, 0.96, 4, 0.13);
-        const nodeEdgeGeo = new THREE.EdgesGeometry(nodeBoxGeo);
-        const nodeDotGeo = new THREE.SphereGeometry(0.11, 14, 14);
-        const nodeHaloGeo = new THREE.TorusGeometry(0.69, 0.011, 8, 36);
-
-        const nodeGroups: THREE.Group[] = [];
-        const nodeEdgeMats: THREE.LineBasicMaterial[] = [];
-        const nodeDotMats: THREE.MeshBasicMaterial[] = [];
-        const nodeHalos: THREE.Mesh[] = [];
-        const nodeHaloMats: THREE.MeshBasicMaterial[] = [];
-        const nodeScales = allPositions.map(() => 1);
-        const pickMeshes: THREE.Object3D[] = [hubOuterMesh];
-
-        allPositions.forEach((pos, idx) => {
-            const isInput = idx < 3;
-            const g = new THREE.Group();
-            g.position.copy(pos);
-
-            const body = new THREE.Mesh(nodeBoxGeo, graphiteMat);
-            body.userData = { nodeIndex: idx };
-            g.add(body);
-            pickMeshes.push(body);
-
-            const edgeMat = new THREE.LineBasicMaterial({
-                color: isInput ? 0x525866 : 0x76fd0f,
-                transparent: true,
-                opacity: isInput ? 0.65 : 0.48,
-            });
-            const edges = new THREE.LineSegments(nodeEdgeGeo, edgeMat);
-            edges.scale.setScalar(1.016);
-            g.add(edges);
-            nodeEdgeMats.push(edgeMat);
-
-            const dotMat = new THREE.MeshBasicMaterial({ color: 0x76fd0f });
-            const indicator = new THREE.Mesh(nodeDotGeo, dotMat);
-            indicator.position.set(isInput ? 0.49 : -0.49, 0, 0);
-            g.add(indicator);
-            nodeDotMats.push(dotMat);
-
-            // Delicate rotating orbital accent halo around each satellite cube
-            const haloMat = new THREE.MeshBasicMaterial({
-                color: 0x76fd0f,
-                transparent: true,
-                opacity: 0.16,
-            });
-            const halo = new THREE.Mesh(nodeHaloGeo, haloMat);
-            halo.rotation.x = Math.PI / 2.2;
-            g.add(halo);
-            nodeHalos.push(halo);
-            nodeHaloMats.push(haloMat);
-
-            world.add(g);
-            nodeGroups.push(g);
-        });
-
-        // Curved spline pipelines connecting satellites to central hub
-        const curves: THREE.CatmullRomCurve3[] = [];
-        const pipeInnerMats: THREE.MeshBasicMaterial[] = [];
-
-        allPositions.forEach((p, idx) => {
-            const isInput = idx < 3;
-            if (isInput) {
-                const start = p.clone().add(new THREE.Vector3(0.48, 0, 0));
-                const mid1 = new THREE.Vector3(p.x * 0.56, p.y * 0.85, p.z * 0.65);
-                const mid2 = new THREE.Vector3(-1.32, p.y * 0.18, p.z * 0.25);
-                curves.push(new THREE.CatmullRomCurve3([start, mid1, mid2, new THREE.Vector3(-0.96, 0, 0)]));
-            } else {
-                const start = new THREE.Vector3(0.96, 0, 0);
-                const mid1 = new THREE.Vector3(1.32, p.y * 0.18, p.z * 0.25);
-                const mid2 = new THREE.Vector3(p.x * 0.56, p.y * 0.85, p.z * 0.65);
-                curves.push(new THREE.CatmullRomCurve3([start, mid1, mid2, p.clone().add(new THREE.Vector3(-0.48, 0, 0))]));
+        fiberConfigs.forEach((cfg) => {
+            const pts: THREE.Vector3[] = [];
+            const samples = 200;
+            for (let i = 0; i < samples; i++) {
+                pts.push(createKnotPoint(i / samples, new THREE.Vector3(), cfg.radius, cfg.twist));
             }
-        });
-
-        curves.forEach((curve) => {
-            const outerTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 34, 0.033, 8, false), pipeShellMat);
-            const innerMat = new THREE.MeshBasicMaterial({
-                color: 0x76fd0f,
+            const curve = new THREE.CatmullRomCurve3(pts, true, "centripetal");
+            const geo = new THREE.TubeGeometry(curve, 220, cfg.tubeR, 8, true);
+            const mat = new THREE.ShaderMaterial({
+                vertexShader: FIBER_VERTEX,
+                fragmentShader: FIBER_FRAGMENT,
                 transparent: true,
-                opacity: 0.28,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uSpeed: { value: cfg.speed },
+                    uOffset: { value: cfg.offset },
+                    uEnergy: { value: 0 },
+                    uColorBase: { value: new THREE.Color(0x16191f) },
+                    uColorGlow: { value: new THREE.Color(cfg.glow) },
+                    uColorHead: { value: new THREE.Color(cfg.head) },
+                },
             });
-            const innerTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 34, 0.012, 6, false), innerMat);
-            pipeInnerMats.push(innerMat);
-            world.add(outerTube);
-            world.add(innerTube);
+            fiberMats.push(mat);
+            world.add(new THREE.Mesh(geo, mat));
         });
 
-        // Instanced traveling data packets (1 draw call)
-        const packetsPerCurve = 3;
-        const packetCount = curves.length * packetsPerCurve;
-        const packetGeo = new THREE.SphereGeometry(0.068, 10, 10);
-        const packetMat = new THREE.MeshBasicMaterial({ color: 0x76fd0f });
-        const packetMesh = new THREE.InstancedMesh(packetGeo, packetMat, packetCount);
-        packetMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        world.add(packetMesh);
+        // 4. Floating ambient light motes orbiting the ribbon (1 draw call)
+        const moteCount = 86;
+        const motePos = new Float32Array(moteCount * 3);
+        const moteBase = new Float32Array(moteCount * 3);
+        const motePhase = new Float32Array(moteCount);
+        const tempMote = new THREE.Vector3();
 
-        const packetStates: PacketState[] = [];
-        for (let ci = 0; ci < curves.length; ci++) {
-            for (let pi = 0; pi < packetsPerCurve; pi++) {
-                packetStates.push({
-                    curveIndex: ci,
-                    t: (pi / packetsPerCurve + (ci % 2) * 0.14) % 1,
-                    speed: 0.3 + (ci % 3) * 0.055,
-                });
-            }
+        for (let i = 0; i < moteCount; i++) {
+            createKnotPoint(i / moteCount, tempMote, 0.45 + Math.random() * 0.72, Math.random() * Math.PI * 2);
+            motePos[i * 3] = tempMote.x;
+            motePos[i * 3 + 1] = tempMote.y;
+            motePos[i * 3 + 2] = tempMote.z;
+            moteBase[i * 3] = tempMote.x;
+            moteBase[i * 3 + 1] = tempMote.y;
+            moteBase[i * 3 + 2] = tempMote.z;
+            motePhase[i] = Math.random() * Math.PI * 2;
         }
+        const moteGeo = new THREE.BufferGeometry();
+        moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+        const moteMat = new THREE.PointsMaterial({
+            color: 0x76fd0f,
+            size: 0.04,
+            transparent: true,
+            opacity: 0.55,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        });
+        const motes = new THREE.Points(moteGeo, moteMat);
+        world.add(motes);
 
-        // Interactive Raycaster + Drag-to-Orbit state
-        const raycaster = new THREE.Raycaster();
-        const pointerNDC = new THREE.Vector2(-10, -10);
-        let hoveredNode: number | null = null;
+        // 5. Delicate hairline orbital framing rings around sculpture
+        const haloRing = new THREE.Mesh(
+            new THREE.TorusGeometry(2.58, 0.008, 8, 128),
+            new THREE.MeshBasicMaterial({
+                color: 0x525866,
+                transparent: true,
+                opacity: 0.35,
+            })
+        );
+        haloRing.rotation.x = Math.PI / 2.2;
+        haloRing.rotation.y = 0.25;
+        world.add(haloRing);
+
+        // Pointer parallax + velocity surge + drag-to-orbit inertia
         let isDragging = false;
         let dragMoved = false;
-        let dragStartX = 0;
-        let dragStartY = 0;
+        let dragLastX = 0;
+        let dragLastY = 0;
+        const dragVel = { x: 0, y: 0 };
         const dragOffset = { x: 0, y: 0 };
-        const hoverParallax = { x: 0, y: 0 };
-        let hubScale = 1;
-        let spinImpulse = 0;
-        let glowImpulse = 0;
-        let laneBoost = -1;
-        let laneBoostStrength = 0;
-
-        const updatePointerNDC = (clientX: number, clientY: number) => {
-            const rect = renderer.domElement.getBoundingClientRect();
-            pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-            pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        };
+        const pointerTilt = { x: 0, y: 0 };
+        let lastMoveX = 0;
+        let lastMoveY = 0;
+        let energy = 0;
+        let flowTime = 0;
 
         const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
         const handleGlobalPointerMove = (e: PointerEvent) => {
-            if (!canHover || isDragging) return;
+            if (!canHover) return;
             const nx = e.clientX / window.innerWidth - 0.5;
             const ny = e.clientY / window.innerHeight - 0.5;
-            hoverParallax.y = nx * 0.24;
-            hoverParallax.x = ny * 0.16;
-        };
+            pointerTilt.y = nx * 0.42;
+            pointerTilt.x = ny * 0.3;
 
-        const handleCanvasPointerMove = (e: PointerEvent) => {
-            updatePointerNDC(e.clientX, e.clientY);
-            if (isDragging) {
-                const dx = e.clientX - dragStartX;
-                const dy = e.clientY - dragStartY;
-                if (Math.hypot(dx, dy) > 5) dragMoved = true;
-                dragOffset.y = Math.max(-0.95, Math.min(0.95, dx * 0.0065));
-                dragOffset.x = Math.max(-0.55, Math.min(0.55, dy * 0.005));
+            const speed = Math.hypot(e.clientX - lastMoveX, e.clientY - lastMoveY);
+            lastMoveX = e.clientX;
+            lastMoveY = e.clientY;
+            if (speed > 2) {
+                energy = Math.min(energy + speed * 0.0028, 0.85);
             }
         };
 
         const handleCanvasPointerDown = (e: PointerEvent) => {
             isDragging = true;
             dragMoved = false;
-            dragStartX = e.clientX;
-            dragStartY = e.clientY;
-            updatePointerNDC(e.clientX, e.clientY);
+            dragLastX = e.clientX;
+            dragLastY = e.clientY;
+            dragVel.x = 0;
+            dragVel.y = 0;
             renderer.domElement.style.cursor = "grabbing";
+        };
+
+        const handleCanvasPointerMove = (e: PointerEvent) => {
+            if (!isDragging) return;
+            const dx = e.clientX - dragLastX;
+            const dy = e.clientY - dragLastY;
+            if (Math.hypot(dx, dy) > 2) dragMoved = true;
+            dragLastX = e.clientX;
+            dragLastY = e.clientY;
+            dragVel.y = dx * 0.008;
+            dragVel.x = dy * 0.006;
+            dragOffset.y += dragVel.y;
+            dragOffset.x = Math.max(-1.0, Math.min(1.0, dragOffset.x + dragVel.x));
+            energy = Math.min(energy + Math.hypot(dx, dy) * 0.01, 1.0);
         };
 
         const handleCanvasPointerUp = () => {
             if (!isDragging) return;
             isDragging = false;
+            renderer.domElement.style.cursor = "grab";
 
+            // Short click/tap delivers a crisp energy surge + kinetic spin impulse
             if (!dragMoved) {
-                raycaster.setFromCamera(pointerNDC, camera);
-                const hits = raycaster.intersectObjects(pickMeshes, false);
-                if (hits.length > 0) {
-                    const idx = hits[0].object.userData.nodeIndex as number;
-                    if (idx === -1) {
-                        spinImpulse = Math.min(spinImpulse + 5.0, 9.0);
-                        glowImpulse = 1;
-                        laneBoost = -1;
-                        laneBoostStrength = 1;
-                    } else {
-                        spinImpulse = Math.min(spinImpulse + 2.5, 9.0);
-                        glowImpulse = Math.max(glowImpulse, 0.7);
-                        laneBoost = idx;
-                        laneBoostStrength = 1;
-                        nodeScales[idx] = 1.2;
-                    }
-                } else {
-                    spinImpulse = Math.min(spinImpulse + 2.8, 9.0);
-                    glowImpulse = Math.max(glowImpulse, 0.65);
-                }
-            }
-
-            renderer.domElement.style.cursor = hoveredNode !== null ? "pointer" : "grab";
-        };
-
-        const handleCanvasPointerLeave = () => {
-            hoveredNode = null;
-            pointerNDC.set(-10, -10);
-            if (!isDragging) {
-                renderer.domElement.style.cursor = "grab";
+                energy = 1.0;
+                dragVel.y += 0.045;
             }
         };
 
@@ -450,10 +411,9 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         if (canHover) {
             window.addEventListener("pointermove", handleGlobalPointerMove, { passive: true });
         }
-        renderer.domElement.addEventListener("pointermove", handleCanvasPointerMove, { passive: true });
         renderer.domElement.addEventListener("pointerdown", handleCanvasPointerDown);
+        window.addEventListener("pointermove", handleCanvasPointerMove, { passive: true });
         window.addEventListener("pointerup", handleCanvasPointerUp);
-        renderer.domElement.addEventListener("pointerleave", handleCanvasPointerLeave);
 
         const resizeObserver = new ResizeObserver((entries) => {
             const entry = entries[0];
@@ -475,9 +435,6 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         };
         renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
 
-        const dummy = new THREE.Object3D();
-        const tempPos = new THREE.Vector3();
-
         let rafId = 0;
         let isVisible = true;
         let isPageVisible = !document.hidden;
@@ -489,128 +446,52 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
             lastTime = now;
             elapsed += dt;
 
+            // Smooth flywheel energy decay
+            energy *= Math.pow(0.18, dt);
+
+            // Advance GLSL fiber shader time faster when energized
+            flowTime += dt * (1.0 + energy * 2.1);
+            ribMat.uniforms.uTime.value = flowTime;
+            ribMat.uniforms.uEnergy.value = energy;
+            for (const mat of fiberMats) {
+                mat.uniforms.uTime.value = flowTime;
+                mat.uniforms.uEnergy.value = energy;
+            }
+
+            // Flywheel drag inertia & gentle return tilt
             if (!isDragging) {
-                dragOffset.x *= Math.pow(0.08, dt);
-                dragOffset.y *= Math.pow(0.08, dt);
+                dragOffset.y += dragVel.y;
+                dragOffset.x = Math.max(-1.0, Math.min(1.0, dragOffset.x + dragVel.x));
+                dragVel.y *= Math.pow(0.12, dt);
+                dragVel.x *= Math.pow(0.12, dt);
+                dragOffset.x *= Math.pow(0.45, dt);
             }
 
-            spinImpulse *= Math.pow(0.14, dt);
-            glowImpulse *= Math.pow(0.12, dt);
-            laneBoostStrength *= Math.pow(0.16, dt);
+            const spin = elapsed * 0.22;
+            const targetY = baseRotY + pointerTilt.y + dragOffset.y + spin;
+            const targetX = baseRotX + pointerTilt.x + dragOffset.x + Math.sin(elapsed * 0.38) * 0.12;
+            world.rotation.y += (targetY - world.rotation.y) * Math.min(dt * 6, 1);
+            world.rotation.x += (targetX - world.rotation.x) * Math.min(dt * 6, 1);
+            world.position.y = Math.sin(elapsed * 0.9) * 0.12;
 
-            if (canHover && !isDragging && pointerNDC.x >= -1 && pointerNDC.x <= 1) {
-                raycaster.setFromCamera(pointerNDC, camera);
-                const hits = raycaster.intersectObjects(pickMeshes, false);
-                const nextHovered = hits.length > 0 ? (hits[0].object.userData.nodeIndex as number) : null;
-                if (nextHovered !== hoveredNode) {
-                    hoveredNode = nextHovered;
-                    renderer.domElement.style.cursor = hoveredNode !== null ? "pointer" : "grab";
-                }
-            }
+            // Subtle breathing scale & outer ring drift
+            const breath = 1.0 + Math.sin(elapsed * 1.4) * 0.024 + energy * 0.04;
+            world.scale.setScalar(breath);
+            haloRing.rotation.z += dt * (0.14 + energy * 0.45);
+            rimLight.intensity = 2.6 + Math.sin(elapsed * 2.1) * 0.6 + energy * 3.8;
 
-            // Combined organic sway + pointer parallax + drag rotation
-            const targetRotY = baseRotY + hoverParallax.y + dragOffset.y + Math.sin(elapsed * 0.42) * 0.08;
-            const targetRotX = baseRotX + hoverParallax.x + dragOffset.x + Math.cos(elapsed * 0.36) * 0.045;
-            world.rotation.y += (targetRotY - world.rotation.y) * Math.min(dt * 5.2, 1);
-            world.rotation.x += (targetRotX - world.rotation.x) * Math.min(dt * 5.2, 1);
-            world.position.y = Math.sin(elapsed * 0.95) * 0.14;
-
-            // Gentle ambient particle drift
-            const posAttr = particleGeo.getAttribute("position") as THREE.BufferAttribute;
-            for (let i = 0; i < particleCount; i++) {
-                posAttr.setY(i, particleBaseY[i] + Math.sin(elapsed * 0.75 + particlePhase[i]) * 0.24);
+            // Organic ambient mote shimmer
+            const posAttr = moteGeo.getAttribute("position") as THREE.BufferAttribute;
+            for (let i = 0; i < moteCount; i++) {
+                const ph = motePhase[i];
+                posAttr.setXYZ(
+                    i,
+                    moteBase[i * 3] + Math.sin(elapsed * 0.6 + ph) * 0.08,
+                    moteBase[i * 3 + 1] + Math.cos(elapsed * 0.72 + ph) * 0.1,
+                    moteBase[i * 3 + 2] + Math.sin(elapsed * 0.5 + ph * 1.3) * 0.08
+                );
             }
             posAttr.needsUpdate = true;
-            ambientParticles.rotation.y += dt * 0.045;
-
-            // Living grounding halo pulse
-            const ringPulse = 1 + Math.sin(elapsed * 1.9) * 0.045;
-            ringInner.scale.setScalar(ringPulse);
-
-            // Central hub alive motion + hover scale
-            const hubTargetScale = hoveredNode === -1 ? 1.09 : 1.0;
-            hubScale += (hubTargetScale - hubScale) * Math.min(dt * 8, 1);
-            hubGroup.scale.setScalar(hubScale);
-            hubEdgeMat.color.copy(subtleWireColor).lerp(
-                brightWireColor,
-                hoveredNode === -1 ? 0.95 : Math.max(glowImpulse * 0.85, 0.18 + Math.sin(elapsed * 2.1) * 0.12)
-            );
-
-            const spinBoost = 1 + spinImpulse + (hoveredNode === -1 ? 0.75 : 0);
-            hubRing1.rotation.z += dt * 0.72 * spinBoost;
-            hubRing2.rotation.z -= dt * 0.48 * spinBoost;
-            hubRing2.rotation.y += dt * 0.2 * spinBoost;
-            hubRing3.rotation.y -= dt * 0.55 * spinBoost;
-            hubRing3.rotation.x = Math.PI / 1.85 + Math.sin(elapsed * 0.8) * 0.22;
-            coreWire.rotation.y += dt * 0.95 * spinBoost;
-            coreWire.rotation.x += dt * 0.46 * spinBoost;
-            innerSeed.rotation.y -= dt * 1.45 * spinBoost;
-
-            const breathe = 0.88 + Math.sin(elapsed * 2.6) * 0.22;
-            innerSeed.scale.setScalar(breathe + glowImpulse * 0.35 + (hoveredNode === -1 ? 0.15 : 0));
-            hubGlowLight.intensity = 3.4 * breathe + glowImpulse * 4.5 + (hoveredNode === -1 ? 1.9 : 0);
-
-            // Cascading left-to-right living wave across satellite cubes
-            const wavePhase = (elapsed * 0.55) % 1;
-            for (let i = 0; i < nodeGroups.length; i++) {
-                const g = nodeGroups[i];
-                const isInput = i < 3;
-                const isHovered = hoveredNode === i || hoveredNode === -1;
-                const isBoosted = laneBoostStrength > 0.05 && (laneBoost === -1 || laneBoost === i);
-
-                // Wave hits inputs around 0.15..0.35, outputs around 0.65..0.85
-                const targetWave = isInput ? 0.18 + i * 0.05 : 0.64 + (i - 3) * 0.05;
-                const dist = Math.min(Math.abs(wavePhase - targetWave), 1 - Math.abs(wavePhase - targetWave));
-                const waveGlow = Math.max(0, 1 - dist / 0.16) * 0.65;
-
-                const baseY = allPositions[i].y;
-                const lift = hoveredNode === i ? 0.15 : waveGlow * 0.06;
-                g.position.y = baseY + Math.sin(elapsed * 1.35 + i * 0.95) * 0.1 + lift;
-                g.rotation.x = Math.sin(elapsed * 0.9 + i * 1.2) * 0.09;
-                g.rotation.y = Math.cos(elapsed * 0.75 + i * 1.1) * 0.11;
-                g.rotation.z = Math.sin(elapsed * 0.65 + i * 0.8) * 0.05;
-
-                const targetScale = hoveredNode === i ? 1.17 : 1.0 + waveGlow * 0.06;
-                nodeScales[i] += (targetScale - nodeScales[i]) * Math.min(dt * 9, 1);
-                g.scale.setScalar(nodeScales[i]);
-
-                // Rotate satellite accent halo continuously
-                nodeHalos[i].rotation.z += dt * (isHovered ? 2.2 : 0.85 + i * 0.08);
-                nodeHalos[i].rotation.y += dt * 0.35;
-
-                const edgeHighlight = Math.min(1, isHovered ? 1 : isBoosted ? laneBoostStrength : waveGlow);
-                const baseColor = isInput ? subtleWireColor : brightWireColor;
-                nodeEdgeMats[i].color.copy(baseColor).lerp(brightWireColor, edgeHighlight);
-                nodeEdgeMats[i].opacity = (isInput ? 0.58 : 0.48) + edgeHighlight * 0.48;
-                nodeHaloMats[i].opacity = 0.14 + edgeHighlight * 0.5;
-                nodeDotMats[i].color.copy(brightWireColor).lerp(
-                    whiteFlashColor,
-                    hoveredNode === i ? 0.9 : Math.max(waveGlow * 0.45, isBoosted ? laneBoostStrength * 0.6 : 0)
-                );
-                pipeInnerMats[i].opacity = 0.25 + edgeHighlight * 0.65;
-            }
-
-            // Advance instanced packets
-            for (let i = 0; i < packetStates.length; i++) {
-                const state = packetStates[i];
-                const ci = state.curveIndex;
-                const isLaneActive =
-                    hoveredNode === -1 ||
-                    hoveredNode === ci ||
-                    (laneBoostStrength > 0.1 && (laneBoost === -1 || laneBoost === ci));
-                const speedMult = isLaneActive ? 1.95 + spinImpulse * 0.22 : 1.08;
-
-                state.t = (((state.t + dt * state.speed * speedMult) % 1) + 1) % 1;
-                const safeT = Math.max(0, Math.min(0.9999, state.t));
-                curves[ci].getPointAt(safeT, tempPos);
-                const edgeFade = Math.sin(safeT * Math.PI);
-                const scale = (0.58 + edgeFade * 0.8) * (isLaneActive ? 1.24 : 1.0);
-                dummy.position.copy(tempPos);
-                dummy.scale.setScalar(scale);
-                dummy.updateMatrix();
-                packetMesh.setMatrixAt(i, dummy.matrix);
-            }
-            packetMesh.instanceMatrix.needsUpdate = true;
 
             renderer.render(scene, camera);
             rafId = requestAnimationFrame(renderFrame);
@@ -655,12 +536,12 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
             if (canHover) {
                 window.removeEventListener("pointermove", handleGlobalPointerMove);
             }
-            renderer.domElement.removeEventListener("pointermove", handleCanvasPointerMove);
             renderer.domElement.removeEventListener("pointerdown", handleCanvasPointerDown);
+            window.removeEventListener("pointermove", handleCanvasPointerMove);
             window.removeEventListener("pointerup", handleCanvasPointerUp);
-            renderer.domElement.removeEventListener("pointerleave", handleCanvasPointerLeave);
             renderer.domElement.removeEventListener("webglcontextlost", handleContextLost, false);
             disposeScene(scene);
+            envTarget.dispose();
             renderer.dispose();
             if (renderer.domElement.parentNode === container) {
                 container.removeChild(renderer.domElement);
