@@ -157,14 +157,14 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
             const aspect = w / Math.max(h, 1);
             if (aspect >= 1.2) {
                 // Desktop: anchored cleanly in the right hero column, zooms toward screen center
-                return { baseZ: 9.2, baseX: Math.min(2.35, aspect * 1.38), baseY: -0.05, baseScale: 1.0 };
+                return { baseZ: 9.2, baseX: Math.min(2.35, aspect * 1.38), baseY: -0.05, baseScale: 1.0, zoomZ: 2.85, zoomScaleAdd: 0.42 };
             }
             if (aspect >= 0.85) {
                 // Tablet: centered in the lower half below CTAs
-                return { baseZ: 10.6, baseX: 0, baseY: -1.4, baseScale: 0.95 };
+                return { baseZ: 10.6, baseX: 0, baseY: -1.4, baseScale: 0.95, zoomZ: 2.85, zoomScaleAdd: 0.42 };
             }
-            // Mobile portrait: compact below "Lihat Cara Kerja" with generous breathing room
-            return { baseZ: 13.8, baseX: 0, baseY: -2.4, baseScale: 0.62 };
+            // Mobile portrait: compact initial state, bigger dramatic zoom on scroll
+            return { baseZ: 13.8, baseX: 0, baseY: -2.4, baseScale: 0.62, zoomZ: 5.2, zoomScaleAdd: 1.05 };
         };
 
         const initW = container.clientWidth || window.innerWidth;
@@ -464,11 +464,11 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
             world.rotation.x += (targetX - world.rotation.x) * Math.min(dt * 6, 1);
 
             // Dramatic unbounded scroll zoom straight across full screen
-            camera.position.z = layout.baseZ - scrollP * 2.85;
+            camera.position.z = layout.baseZ - scrollP * layout.zoomZ;
             camera.position.y = 0.25 - scrollP * 0.15;
             camera.lookAt(0, 0, 0);
 
-            const zoomScale = layout.baseScale * (1.0 + Math.sin(elapsed * 1.4) * 0.022 + energy * 0.04 + scrollP * 0.42);
+            const zoomScale = layout.baseScale * (1.0 + Math.sin(elapsed * 1.4) * 0.022 + energy * 0.04 + scrollP * layout.zoomScaleAdd);
             world.scale.setScalar(zoomScale);
             haloRing.rotation.z += dt * (0.14 + combinedEnergy * 0.55);
             rimLight.intensity = 2.6 + Math.sin(elapsed * 2.1) * 0.6 + combinedEnergy * 3.8;
