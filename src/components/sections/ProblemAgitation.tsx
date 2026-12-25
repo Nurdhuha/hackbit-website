@@ -440,8 +440,7 @@ export default function ProblemAgitation() {
         <section ref={containerRef} className="relative z-10 bg-transparent">
             {mounted ? (
                 <>
-                    <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden border-y border-[#202226]">
-                        <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#272a30] to-transparent" />
+                    <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden border-b border-[#202226]">
 
                         <DynamicBackground scrollYProgress={scrollYProgress} />
 
