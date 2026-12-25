@@ -63,7 +63,7 @@ export default function HeroStudio() {
     return (
         <section
             ref={heroRef}
-            className="relative z-10 overflow-hidden min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent"
+            className="relative z-10 overflow-x-clip min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent"
             style={{ perspective: "1200px" }}
         >
             {/* Soft luxury radial halo focused strictly behind the 3D ribbon */}
@@ -91,7 +91,7 @@ export default function HeroStudio() {
                             opacity: copyOpacity,
                             transformStyle: "preserve-3d",
                         }}
-                        className="lg:col-span-5 min-w-0 text-center lg:text-left"
+                        className="relative z-20 lg:col-span-5 min-w-0 text-center lg:text-left"
                     >
                         <motion.h1
                             className="font-display text-[2.05rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.8rem] font-semibold tracking-[-0.03em] text-[#f4f4f5] mb-3.5 sm:mb-6 leading-[1.06] sm:leading-[1.04] text-balance"
@@ -154,7 +154,7 @@ export default function HeroStudio() {
                     </motion.div>
 
                     {/* 3D Optical Flow Ribbon with Opposing Depth Anchor */}
-                    <motion.div style={{ y: ribbonY }} className="lg:col-span-7 min-w-0 w-full">
+                    <motion.div style={{ y: ribbonY }} className="relative z-0 lg:col-span-7 min-w-0 w-full">
                         <HeroMockup scrollRef={scrollRef} />
                     </motion.div>
                 </div>

@@ -96,20 +96,6 @@ function ProgressDot({
     );
 }
 
-// GPU-composited scaleX mobile progress bar
-function MobileProgressBar({ scrollYProgress }: { scrollYProgress: MotionValue<number> }) {
-    const scaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
-
-    return (
-        <div className="sm:hidden absolute top-0 left-0 right-0 z-30 h-1 bg-[#1c1f24] overflow-hidden">
-            <motion.div
-                className="h-full w-full origin-left bg-linear-to-r from-red-400 via-orange-400 to-brand-green"
-                style={{ scaleX }}
-            />
-        </div>
-    );
-}
-
 // Dramatic masked clipPath slide item
 function StorySlideItem({
     chapter,
@@ -458,7 +444,6 @@ export default function ProblemAgitation() {
                         <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#272a30] to-transparent" />
 
                         <DynamicBackground scrollYProgress={scrollYProgress} />
-                        <MobileProgressBar scrollYProgress={scrollYProgress} />
 
                         <Container className="h-full w-full flex items-center">
                             <div className="relative w-full h-[76vh] sm:h-[64vh] lg:h-[70vh] flex items-center sm:pl-12 lg:pl-16">

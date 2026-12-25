@@ -173,9 +173,9 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
         const width = container.clientWidth || 560;
         const height = container.clientHeight || 420;
 
-        // Tuned camera Z so the full ribbon sculpture fills cleanly with zero clipping
+        // Generous Z distance + subtle dolly bounds keep the whole ribbon completely uncropped
         const getResponsiveCameraZ = (aspect: number) =>
-            aspect < 1.15 ? 8.2 : aspect < 1.4 ? 7.6 : 7.15;
+            aspect < 1.15 ? 9.4 : aspect < 1.4 ? 8.8 : 8.2;
 
         // Track responsive base camera Z so scroll dolly scales smoothly from current viewport
         let baseCameraZ = getResponsiveCameraZ(width / height);
@@ -472,20 +472,20 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
                 dragOffset.x *= Math.pow(0.45, dt);
             }
 
-            // Dramatic scroll-driven twist, scale swell, and camera dolly
+            // Dramatic scroll-driven twist & glide bounded so the knot never crops
             const spin = elapsed * 0.22;
             const targetY = baseRotY + pointerTilt.y + dragOffset.y + spin + scrollP * 1.95;
             const targetX = baseRotX + pointerTilt.x + dragOffset.x + Math.sin(elapsed * 0.38) * 0.12 + scrollP * 0.58;
             world.rotation.y += (targetY - world.rotation.y) * Math.min(dt * 6, 1);
             world.rotation.x += (targetX - world.rotation.x) * Math.min(dt * 6, 1);
-            world.position.y = Math.sin(elapsed * 0.9) * 0.12 - scrollP * 0.35;
+            world.position.y = Math.sin(elapsed * 0.9) * 0.12 - scrollP * 0.28;
 
-            camera.position.z = baseCameraZ - scrollP * 1.35;
-            camera.position.y = 0.35 - scrollP * 0.48;
-            camera.lookAt(0, -scrollP * 0.12, 0);
+            camera.position.z = baseCameraZ - scrollP * 0.55;
+            camera.position.y = 0.35 - scrollP * 0.35;
+            camera.lookAt(0, -scrollP * 0.08, 0);
 
-            // Subtle breathing scale + dramatic scroll expansion
-            const breath = 1.0 + Math.sin(elapsed * 1.4) * 0.024 + energy * 0.04 + scrollP * 0.26;
+            // Subtle breathing scale + bounded scroll expansion
+            const breath = 1.0 + Math.sin(elapsed * 1.4) * 0.024 + energy * 0.04 + scrollP * 0.14;
             world.scale.setScalar(breath);
             haloRing.rotation.z += dt * (0.14 + combinedEnergy * 0.55);
             rimLight.intensity = 2.6 + Math.sin(elapsed * 2.1) * 0.6 + combinedEnergy * 3.8;

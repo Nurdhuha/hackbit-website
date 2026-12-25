@@ -21,8 +21,8 @@ interface HeroMockupProps {
 }
 
 /**
- * Frameless Kinetic Optical Flow Ribbon directly over the luxury obsidian canvas.
- * Reacts to pointer velocity, click bursts, drag-to-orbit, and scroll depth.
+ * Unbounded frameless Kinetic Optical Flow Ribbon with generous bleed padding
+ * so rotation, drag-to-orbit, and scroll twist never clip against box edges.
  */
 export default function HeroMockup({ scrollRef }: HeroMockupProps) {
     const [contextLost, setContextLost] = useState(false);
@@ -42,14 +42,17 @@ export default function HeroMockup({ scrollRef }: HeroMockupProps) {
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-2xl mx-auto lg:max-w-none z-10 relative min-w-0"
+            className="w-full max-w-2xl mx-auto lg:max-w-none z-0 relative min-w-0"
         >
+            {/* Layout spacer keeps vertical rhythm crisp while inner canvas bleeds freely */}
             <div className="relative aspect-[16/11] w-full max-w-[360px] sm:max-w-none mx-auto">
-                {webglEnabled && !contextLost ? (
-                    <HeroAutomationScene scrollRef={scrollRef} onContextLost={handleContextLost} />
-                ) : (
-                    <HeroVisualFallback />
-                )}
+                <div className="absolute -inset-x-[18%] -inset-y-[26%] sm:-inset-x-[20%] sm:-inset-y-[30%] lg:-inset-x-[22%] lg:-inset-y-[34%]">
+                    {webglEnabled && !contextLost ? (
+                        <HeroAutomationScene scrollRef={scrollRef} onContextLost={handleContextLost} />
+                    ) : (
+                        <HeroVisualFallback />
+                    )}
+                </div>
             </div>
         </motion.div>
     );
