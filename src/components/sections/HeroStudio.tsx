@@ -1,16 +1,28 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import HeroMockup from "@/components/sections/HeroMockup";
 import { useLocale } from "@/context/LocaleContext";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 
+const desktopLgSubscribe = (cb: () => void) => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+};
+
 export default function HeroStudio() {
     const { dict } = useLocale();
     const heroRef = useRef<HTMLElement>(null);
     const scrollRef = useRef(0);
+
+    const isDesktop = useSyncExternalStore(
+        desktopLgSubscribe,
+        () => window.matchMedia("(min-width: 1024px)").matches,
+        () => true
+    );
 
     const { scrollYProgress } = useScroll({
         target: heroRef,
@@ -27,11 +39,16 @@ export default function HeroStudio() {
         scrollRef.current = latest;
     });
 
-    // Dramatic opposing parallax peel on copy while the unbounded 3D ribbon zooms across screen
+    // Dramatic opposing parallax peel; on desktop all Hero text fades cleanly to 0 as ribbon zooms in
     const copyY = useTransform(smoothScroll, [0, 1], [0, -110]);
     const copyScale = useTransform(smoothScroll, [0, 1], [1, 0.9]);
     const copyRotateX = useTransform(smoothScroll, [0, 1], [0, 10]);
-    const copyOpacity = useTransform(smoothScroll, [0.42, 0.92], [1, 0.1]);
+    const copyOpacity = useTransform(
+        smoothScroll,
+        isDesktop ? [0.05, 0.45] : [0.42, 0.92],
+        isDesktop ? [1, 0] : [1, 0.1]
+    );
+    const copyPointerEvents = useTransform(copyOpacity, (val) => (val < 0.08 ? "none" : "auto"));
 
     const containerVariants = {
         hidden: { opacity: 1 },
@@ -84,6 +101,7 @@ export default function HeroStudio() {
                             scale: copyScale,
                             rotateX: copyRotateX,
                             opacity: copyOpacity,
+                            pointerEvents: copyPointerEvents,
                             transformStyle: "preserve-3d",
                         }}
                         className="relative z-20 lg:col-span-5 min-w-0 text-center lg:text-left"

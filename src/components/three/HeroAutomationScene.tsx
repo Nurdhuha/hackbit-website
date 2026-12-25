@@ -163,8 +163,8 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
                 // Tablet: centered in the lower half below CTAs
                 return { baseZ: 10.6, baseX: 0, baseY: -1.4, baseScale: 0.95 };
             }
-            // Mobile portrait: tucked neatly below "Lihat Cara Kerja", smaller initial size
-            return { baseZ: 12.6, baseX: 0, baseY: -2.15, baseScale: 0.84 };
+            // Mobile portrait: compact below "Lihat Cara Kerja" with generous breathing room
+            return { baseZ: 13.8, baseX: 0, baseY: -2.4, baseScale: 0.62 };
         };
 
         const initW = container.clientWidth || window.innerWidth;
