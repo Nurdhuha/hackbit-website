@@ -21,8 +21,7 @@ export default function EngineCore3D({ progressRef, onContextLost }: EngineCore3
         const container = containerRef.current;
         if (!container) return;
 
-        const isMobile = window.innerWidth < 768;
-        const maxDpr = isMobile ? 1 : 1.5;
+        const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
 
         const scene = new THREE.Scene();
 
@@ -36,7 +35,7 @@ export default function EngineCore3D({ progressRef, onContextLost }: EngineCore3
         try {
             renderer = new THREE.WebGLRenderer({
                 alpha: true,
-                antialias: !isMobile,
+                antialias: true,
                 powerPreference: "high-performance",
             });
         } catch {
@@ -44,7 +43,9 @@ export default function EngineCore3D({ progressRef, onContextLost }: EngineCore3
             return;
         }
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        renderer.setPixelRatio(maxDpr);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
         renderer.setSize(width, height, false);
         renderer.domElement.style.width = "100%";
         renderer.domElement.style.height = "100%";

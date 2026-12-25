@@ -30,8 +30,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         const container = containerRef.current;
         if (!container) return;
 
-        const isMobile = window.innerWidth < 768;
-        const maxDpr = isMobile ? 1 : 1.5;
+        const maxDpr = Math.min(window.devicePixelRatio || 1, 2);
 
         const scene = new THREE.Scene();
 
@@ -50,7 +49,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         try {
             renderer = new THREE.WebGLRenderer({
                 alpha: true,
-                antialias: !isMobile,
+                antialias: true,
                 powerPreference: "high-performance",
             });
         } catch {
@@ -58,7 +57,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
             return;
         }
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        renderer.setPixelRatio(maxDpr);
         renderer.setSize(width, height, false);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.2;
@@ -121,7 +120,7 @@ export default function HeroAutomationScene({ onContextLost }: HeroAutomationSce
         });
 
         // Subtle drifting ambient micro-particles for spatial depth (1 draw call)
-        const particleCount = isMobile ? 28 : 48;
+        const particleCount = 48;
         const particlePositions = new Float32Array(particleCount * 3);
         const particleBaseY = new Float32Array(particleCount);
         const particlePhase = new Float32Array(particleCount);

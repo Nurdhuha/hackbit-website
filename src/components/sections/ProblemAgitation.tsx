@@ -209,7 +209,7 @@ function MobileVisualItem({
             style={{ opacity }}
             className="absolute inset-0 flex items-center justify-center"
         >
-            <div className="w-full max-w-[240px]">
+            <div className="w-full max-w-[342px]">
                 <Visual isActive={isActive} />
             </div>
         </motion.div>
@@ -224,11 +224,11 @@ function ManualProcessVisual() {
     const { manualQueue } = dict.problem;
 
     return (
-        <div className="bg-[#0f1012] rounded-2xl border border-[#202226] shadow-xl w-full max-w-[260px] sm:max-w-sm overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#202226] bg-[#0b0c0f] flex items-center justify-between gap-2">
+        <div className="bg-[#0f1012] rounded-2xl border border-[#202226] shadow-xl w-full max-w-full sm:max-w-sm overflow-hidden">
+            <div className="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-[#202226] bg-[#0b0c0f] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                     <Clock3 className="w-3.5 h-3.5 text-red-400 shrink-0" />
-                    <span className="text-xs font-medium text-[#f4f4f5] truncate">
+                    <span className="text-xs font-medium text-[#f4f4f5] leading-tight">
                         {manualQueue.header}
                     </span>
                 </div>
@@ -238,14 +238,14 @@ function ManualProcessVisual() {
             </div>
             <div className="divide-y divide-[#1a1d22]">
                 {manualQueue.items.map((item, idx) => (
-                    <div key={idx} className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div key={idx} className="px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                             <span
                                 className={`w-2 h-2 rounded-full shrink-0 ${
                                     idx === 0 ? "bg-red-400" : idx === 1 ? "bg-amber-400" : "bg-neutral-500"
                                 }`}
                             />
-                            <span className="text-xs text-[#e4e4e7] truncate">
+                            <span className="text-xs text-[#e4e4e7] leading-snug">
                                 {item.label}
                             </span>
                         </div>
@@ -265,7 +265,7 @@ function RevenueDropVisual({ isActive }: { isActive: boolean }) {
     const barHeights = [40, 70, 50, 90, 30, 10];
 
     return (
-        <div className="flex flex-col items-center justify-center p-6 sm:p-10 bg-[#0f1012] rounded-2xl border border-orange-500/25 shadow-xl w-full max-w-[240px] sm:max-w-sm">
+        <div className="flex flex-col items-center justify-center p-5 sm:p-10 bg-[#0f1012] rounded-2xl border border-orange-500/25 shadow-xl w-full max-w-full sm:max-w-sm">
             <div className="flex items-end gap-2 sm:gap-2.5 mb-6 sm:mb-8 h-24 sm:h-32">
                 {barHeights.map((h, i) => (
                     <motion.div
@@ -309,7 +309,7 @@ function RevenueDropVisual({ isActive }: { isActive: boolean }) {
 function ComparisonTable({ isActive }: { isActive: boolean }) {
     const { dict } = useLocale();
     return (
-        <div className="bg-[#0f1012] rounded-2xl p-4 sm:p-8 border border-[#202226] shadow-xl w-full max-w-[240px] sm:max-w-sm">
+        <div className="bg-[#0f1012] rounded-2xl p-5 sm:p-8 border border-[#202226] shadow-xl w-full max-w-full sm:max-w-sm">
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 mb-4 sm:mb-6">
                 {dict.problem.comparisonTitle}
             </p>
@@ -361,15 +361,15 @@ function DynamicBackground({ scrollYProgress }: { scrollYProgress: MotionValue<n
     return (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <motion.div
-                className="absolute top-1/3 left-1/4 w-[480px] h-[480px] rounded-full blur-[120px]"
+                className="absolute top-1/3 left-1/4 w-[min(480px,90vw)] h-[min(480px,90vw)] rounded-full blur-[120px]"
                 style={{ opacity: redOpacity, background: "rgba(248,113,113,0.12)" }}
             />
             <motion.div
-                className="absolute top-1/3 right-1/4 w-[480px] h-[480px] rounded-full blur-[120px]"
+                className="absolute top-1/3 right-1/4 w-[min(480px,90vw)] h-[min(480px,90vw)] rounded-full blur-[120px]"
                 style={{ opacity: orangeOpacity, background: "rgba(251,146,60,0.12)" }}
             />
             <motion.div
-                className="absolute top-1/3 left-1/3 w-[480px] h-[480px] rounded-full blur-[120px]"
+                className="absolute top-1/3 left-1/3 w-[min(480px,90vw)] h-[min(480px,90vw)] rounded-full blur-[120px]"
                 style={{ opacity: greenOpacity, background: "rgba(118,253,15,0.1)" }}
             />
         </div>
@@ -430,7 +430,7 @@ export default function ProblemAgitation() {
                         <MobileProgressBar scrollYProgress={scrollYProgress} />
 
                         <Container className="h-full w-full flex items-center">
-                            <div className="relative w-full h-[65vh] sm:h-[60vh] lg:h-[70vh] flex items-center sm:pl-12 lg:pl-16">
+                            <div className="relative w-full h-[76vh] sm:h-[64vh] lg:h-[70vh] flex items-center sm:pl-12 lg:pl-16">
                                 {/* Interactive Chapter Dots with vertical connecting rail */}
                                 <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:flex flex-col items-center gap-3 z-20">
                                     <span aria-hidden="true" className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-px bg-[#202226]" />
@@ -447,9 +447,9 @@ export default function ProblemAgitation() {
                                     ))}
                                 </div>
 
-                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-center w-full h-full">
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center w-full h-full">
                                     {/* Mobile visual */}
-                                    <div className="lg:hidden relative h-[25vh] w-full flex items-center justify-center">
+                                    <div className="lg:hidden relative h-[31vh] min-h-[210px] w-full flex items-center justify-center">
                                         <div className="relative w-full h-full">
                                             {chapters.map((_, i) => (
                                                 <MobileVisualItem
@@ -463,7 +463,7 @@ export default function ProblemAgitation() {
                                     </div>
 
                                     {/* Text content */}
-                                    <div className="relative col-span-1 lg:col-span-7 min-w-0 h-[30vh] sm:h-[40vh] lg:h-full flex items-center">
+                                    <div className="relative col-span-1 lg:col-span-7 min-w-0 h-[36vh] sm:h-[40vh] lg:h-full flex items-center">
                                         {chapters.map((chapter, index) => (
                                             <StorySlideItem
                                                 key={chapter.id}

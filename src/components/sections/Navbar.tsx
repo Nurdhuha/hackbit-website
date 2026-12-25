@@ -67,7 +67,7 @@ export default function Navbar() {
                 <div className="flex h-16 items-center justify-between">
                     <Link
                         href={homeHref}
-                        className="flex items-center gap-2 min-h-[44px] font-bold text-xl text-white tracking-tight"
+                        className="flex items-center gap-1.5 sm:gap-2 min-h-[44px] font-bold text-lg sm:text-xl text-white tracking-tight shrink-0"
                     >
                         <Image
                             src="/logo.png"
@@ -141,14 +141,11 @@ export default function Navbar() {
                                         {link.label}
                                     </Link>
                                 ))}
-                                <div className="pt-2">
-                                    <LanguageSwitcher variant="drawer" />
-                                </div>
                                 <Button
                                     href={waHref}
                                     variant="primary"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="mt-3 min-h-[44px] bg-brand-green! text-black! font-bold"
+                                    className="mt-2 min-h-[44px] bg-brand-green! text-black! font-bold"
                                 >
                                     {dict.global.ctas.consultation}
                                 </Button>

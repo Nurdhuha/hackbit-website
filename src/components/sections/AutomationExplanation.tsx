@@ -92,12 +92,12 @@ export default function AutomationExplanation() {
         <section id="automation" ref={containerRef} className="relative z-10 bg-transparent scroll-mt-16">
             {mounted ? (
                 <>
-                    <div className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-[#202226] py-6 md:py-0">
+                    <div className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-[#202226] pt-12 pb-16 md:py-0">
                         {/* Subtle radial hub spotlight */}
                         <motion.div
                             style={{ opacity: finalGlow }}
                             aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full"
+                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(560px,100vw)] h-[min(560px,100vw)] rounded-full"
                         >
                             <div
                                 className="w-full h-full rounded-full"
@@ -109,43 +109,43 @@ export default function AutomationExplanation() {
                         </motion.div>
 
                         <Container className="relative z-10 w-full">
-                            <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
-                                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] leading-[1.1] text-[#f4f4f5] mb-3 sm:mb-5 text-balance">
+                            <div className="text-center max-w-3xl mx-auto mb-3.5 md:mb-16">
+                                <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] leading-[1.1] text-[#f4f4f5] mb-1.5 sm:mb-5 text-balance">
                                     {dict.automation.titlePrefix}
                                     <span className="text-brand-green">{dict.automation.titleHighlight}</span>
                                     {dict.automation.titleSuffix}
                                 </h2>
-                                <p className="text-[#b0b0ba] text-sm sm:text-lg leading-[1.65] max-w-[58ch] mx-auto">
+                                <p className="text-[#b0b0ba] text-xs sm:text-lg leading-[1.55] sm:leading-[1.65] max-w-[58ch] mx-auto">
                                     {dict.automation.description}
                                 </p>
                             </div>
 
-                            <div className="relative max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 md:gap-0">
+                            <div className="relative max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-0">
                                 {/* Stage 1: Inputs */}
                                 <motion.div
                                     style={{ opacity: inputOpacity, y: inputY }}
                                     className="flex-1 w-full md:w-auto min-w-0"
                                 >
-                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3.5 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
-                                        <h3 className="text-[#f4f4f5] font-semibold mb-2.5 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-sm sm:text-base">
-                                            <Zap className="w-4 h-4 text-orange-400 shrink-0" />
+                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
+                                        <h3 className="text-[#f4f4f5] font-semibold mb-2 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-xs sm:text-base">
+                                            <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
                                             <span>{dict.automation.stage1Title}</span>
                                         </h3>
                                         <div className="flex flex-col gap-1.5 sm:gap-2.5">
-                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
-                                                <MessageSquare className="w-4 h-4 text-green-400 shrink-0" />
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage1Items[0]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
-                                                <FileSpreadsheet className="w-4 h-4 text-emerald-500 shrink-0" />
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <FileSpreadsheet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage1Items[1]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
-                                                <Mail className="w-4 h-4 text-sky-400 shrink-0" />
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <Mail className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage1Items[2]?.name}
                                                 </span>
@@ -183,7 +183,7 @@ export default function AutomationExplanation() {
                                         )}
                                     </svg>
                                 </div>
-                                <div className="md:hidden relative w-px h-8 bg-[#202226]">
+                                <div className="md:hidden relative w-px h-5 bg-[#202226]">
                                     <motion.div
                                         className="absolute top-0 left-0 w-full bg-brand-green"
                                         style={{ height: line1MobileHeight }}
@@ -193,9 +193,9 @@ export default function AutomationExplanation() {
                                 {/* Stage 2: Scroll-Synced 3D Core */}
                                 <motion.div
                                     style={{ opacity: engineOpacity, scale: engineScale }}
-                                    className="shrink-0 relative z-10 py-1 sm:py-0"
+                                    className="shrink-0 relative z-10 py-0.5 sm:py-0"
                                 >
-                                    <div className="relative w-28 h-28 sm:w-44 sm:h-44 lg:w-48 lg:h-48 mx-auto flex items-center justify-center">
+                                    <div className="relative w-24 h-24 sm:w-44 sm:h-44 lg:w-48 lg:h-48 mx-auto flex items-center justify-center">
                                         {webglEnabled && !contextLost ? (
                                             <EngineCore3D
                                                 progressRef={progressRef}
@@ -205,11 +205,11 @@ export default function AutomationExplanation() {
                                             <EngineCoreFallback />
                                         )}
                                     </div>
-                                    <div className="text-center mt-2 sm:mt-3">
-                                        <h3 className="text-[#f4f4f5] font-semibold text-sm sm:text-base">
+                                    <div className="text-center mt-1 sm:mt-3">
+                                        <h3 className="text-[#f4f4f5] font-semibold text-xs sm:text-base">
                                             {dict.automation.stage2Title}
                                         </h3>
-                                        <p className="text-[11px] font-mono text-brand-green mt-0.5">
+                                        <p className="text-[10px] sm:text-[11px] font-mono text-brand-green mt-0.5">
                                             {dict.automation.stage2Subtitle}
                                         </p>
                                     </div>
@@ -244,7 +244,7 @@ export default function AutomationExplanation() {
                                         )}
                                     </svg>
                                 </div>
-                                <div className="md:hidden relative w-px h-8 bg-[#202226]">
+                                <div className="md:hidden relative w-px h-5 bg-[#202226]">
                                     <motion.div
                                         className="absolute top-0 left-0 w-full bg-brand-green"
                                         style={{ height: line2MobileHeight }}
@@ -256,26 +256,26 @@ export default function AutomationExplanation() {
                                     style={{ opacity: outputOpacity, y: outputY }}
                                     className="flex-1 w-full md:w-auto min-w-0"
                                 >
-                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3.5 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
-                                        <h3 className="text-[#f4f4f5] font-semibold mb-2.5 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-sm sm:text-base">
-                                            <Database className="w-4 h-4 text-sky-400 shrink-0" />
+                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
+                                        <h3 className="text-[#f4f4f5] font-semibold mb-2 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-xs sm:text-base">
+                                            <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" />
                                             <span>{dict.automation.stage3Title}</span>
                                         </h3>
                                         <div className="flex flex-col gap-1.5 sm:gap-2.5">
-                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
-                                                <LineChart className="w-4 h-4 text-emerald-400 shrink-0" />
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <LineChart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage3Items[0]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
-                                                <Bell className="w-4 h-4 text-amber-400 shrink-0" />
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage3Items[1]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
-                                                <FileText className="w-4 h-4 text-rose-400 shrink-0" />
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-2.5 py-1.5 sm:px-3 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 shrink-0" />
                                                 <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage3Items[2]?.name}
                                                 </span>

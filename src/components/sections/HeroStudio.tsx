@@ -36,7 +36,7 @@ export default function HeroStudio() {
     };
 
     return (
-        <section className="relative z-10 overflow-hidden min-h-screen flex items-center justify-center pt-20 pb-8 sm:pt-24 sm:pb-12 bg-transparent">
+        <section className="relative z-10 overflow-hidden min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent">
             {/* Soft luxury radial halo focused strictly behind the 3D cubes */}
             <div
                 aria-hidden="true"
@@ -53,12 +53,12 @@ export default function HeroStudio() {
             />
 
             <Container className="relative z-10">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-center">
                     {/* Text Content */}
                     <div className="lg:col-span-5 min-w-0 text-center lg:text-left">
                         {/* Crisp Per-Word Masked Slide-Up (with real spaces for screen readers & SEO) */}
                         <motion.h1
-                            className="font-display text-[2.2rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.8rem] font-semibold tracking-[-0.03em] text-[#f4f4f5] mb-5 sm:mb-6 leading-[1.04] text-balance"
+                            className="font-display text-[2.05rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.8rem] font-semibold tracking-[-0.03em] text-[#f4f4f5] mb-3.5 sm:mb-6 leading-[1.06] sm:leading-[1.04] text-balance"
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
@@ -89,7 +89,7 @@ export default function HeroStudio() {
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-[15px] sm:text-lg text-[#b0b0ba] mb-6 sm:mb-8 max-w-[52ch] mx-auto lg:mx-0 leading-[1.65]"
+                            className="text-sm sm:text-lg text-[#b0b0ba] mb-5 sm:mb-8 max-w-[52ch] mx-auto lg:mx-0 leading-[1.6] sm:leading-[1.65]"
                         >
                             {dict.hero.subheadline}
                         </motion.p>
@@ -98,7 +98,7 @@ export default function HeroStudio() {
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
+                            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-4"
                         >
                             <Button
                                 href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}

@@ -40,7 +40,7 @@ export default function HeroMockup() {
             transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="w-full max-w-2xl mx-auto lg:max-w-none z-10 relative min-w-0"
         >
-            <div className="relative aspect-[4/3] sm:aspect-[16/11] w-full">
+            <div className="relative aspect-[16/11] w-full max-w-[360px] sm:max-w-none mx-auto">
                 {webglEnabled && !contextLost ? (
                     <HeroAutomationScene onContextLost={handleContextLost} />
                 ) : (
