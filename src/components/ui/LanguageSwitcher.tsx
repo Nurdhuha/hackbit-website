@@ -40,7 +40,7 @@ export default function LanguageSwitcher({
                                     <motion.span
                                         layoutId="locale-pill-drawer"
                                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                                        className="absolute inset-0 rounded-md bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.5)]"
+                                        className="absolute inset-0 rounded-md bg-[#f4f4f5]"
                                     />
                                 )}
                                 <span className="relative z-10 uppercase">{code}</span>
@@ -75,7 +75,7 @@ export default function LanguageSwitcher({
                             <motion.span
                                 layoutId="locale-pill-nav"
                                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                                className="absolute inset-0 rounded-full bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.5)]"
+                                className="absolute inset-0 rounded-full bg-[#f4f4f5]"
                             />
                         )}
                         <span className="relative z-10 uppercase">{code}</span>

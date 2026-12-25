@@ -5,7 +5,6 @@ import HeroStudio from "@/components/sections/HeroStudio";
 import ProblemAgitation from "@/components/sections/ProblemAgitation";
 import AutomationExplanation from "@/components/sections/AutomationExplanation";
 import PricingTables from "@/components/sections/PricingTables";
-import TechStack from "@/components/sections/TechStack";
 import FAQ from "@/components/sections/FAQ";
 import FooterStudio from "@/components/sections/FooterStudio";
 import FloatingWA from "@/components/FloatingWA";
@@ -23,12 +22,13 @@ export default function HomePage({ locale }: HomePageProps) {
     return (
         <LocaleProvider locale={locale}>
             <main
-                className="relative min-h-screen bg-[#08090c] text-[#f4f4f5] selection:bg-brand-green selection:text-black"
+                className="relative min-h-screen bg-luxury-pattern text-[#f4f4f5] selection:bg-brand-green selection:text-black"
                 style={{ overflowX: "clip" }}
             >
+                {/* Whisper-soft film grain overlay for tactile matte depth */}
+                <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 luxury-grain" />
                 <Navbar />
                 <HeroStudio />
-                <TechStack />
                 <ProblemAgitation />
                 <AutomationExplanation />
                 <PricingTables />

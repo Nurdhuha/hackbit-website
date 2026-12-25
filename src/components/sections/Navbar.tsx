@@ -76,7 +76,7 @@ export default function Navbar() {
                             height={32}
                             className="w-8 h-8 rounded-full border border-white/10"
                         />
-                        <span>Hackbit<span className="text-brand-green"> Studio</span></span>
+                        <span>Hackbit<span className="font-display text-brand-green"> Studio</span></span>
                     </Link>
 
                     {/* Desktop Nav */}

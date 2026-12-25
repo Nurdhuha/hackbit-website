@@ -12,7 +12,7 @@ export default function FooterStudio() {
     const homeHref = locale === "en" ? "/en" : "/";
 
     return (
-        <footer className="bg-black border-t border-neutral-900 pt-12 pb-24 sm:pb-12">
+        <footer className="relative z-10 bg-transparent border-t border-[#1c1f24] pt-12 pb-24 sm:pb-12">
             <Container>
                 <div className="grid md:grid-cols-3 gap-8 mb-8">
                     {/* Brand */}
@@ -25,7 +25,7 @@ export default function FooterStudio() {
                                 height={32}
                                 className="w-8 h-8 rounded-full border border-white/10"
                             />
-                            <span>Hackbit<span className="text-brand-green"> Studio</span></span>
+                            <span className="font-display">Hackbit<span className="text-brand-green"> Studio</span></span>
                         </Link>
                         <p className="text-neutral-500 text-sm max-w-xs">
                             {dict.footer.tagline}
@@ -75,7 +75,7 @@ export default function FooterStudio() {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="pt-8 border-t border-neutral-900 text-center text-neutral-600 text-sm">
+                <div className="pt-8 border-t border-[#1c1f24] text-center text-[#71717a] text-sm">
                     <p>© {currentYear} {dict.global.brandName}. {dict.footer.copyright}</p>
                 </div>
             </Container>

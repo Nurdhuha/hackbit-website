@@ -32,7 +32,6 @@ export default function PricingCard({
     const cardRef = useRef<HTMLDivElement>(null);
 
     const waText = dict.pricing.whatsappTemplate.replace("{planName}", name);
-    const buttonLabel = `${dict.pricing.selectButtonPrefix} ${name}`;
     const isCustomPrice = price === dict.pricing.customPriceLabel;
 
     const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -71,21 +70,20 @@ export default function PricingCard({
                 }}
             />
 
-            {badge && (
-                <div
-                    className={`absolute -top-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1 font-bold text-[10px] sm:text-[11px] rounded-full uppercase tracking-wider z-20 ${
-                        isPromo
-                            ? "bg-brand-green text-black shadow-[0_0_16px_rgba(118,253,15,0.4)]"
-                            : "bg-neutral-800 text-neutral-200 border border-white/10"
-                    }`}
-                >
-                    {isPromo && <Sparkles className="w-3 h-3" />}
-                    {badge}
-                </div>
-            )}
-
-            <div className="relative z-10 mb-4 sm:mb-8">
-                <h3 className={`text-base sm:text-lg font-semibold mb-2 ${highlight ? "text-brand-green" : "text-white"}`}>
+            <div className="relative z-10 mb-5 sm:mb-7">
+                {badge && (
+                    <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 mb-4 font-mono text-[10px] font-medium rounded-full uppercase tracking-[0.14em] ${
+                            isPromo
+                                ? "bg-brand-green text-black"
+                                : "bg-[#15171a] text-[#b0b0ba] border border-[#262930]"
+                        }`}
+                    >
+                        {isPromo && <Sparkles className="w-3 h-3" />}
+                        {badge}
+                    </span>
+                )}
+                <h3 className={`text-base sm:text-lg font-medium mb-2 ${highlight ? "text-brand-green" : "text-[#f4f4f5]"}`}>
                     {name}
                 </h3>
                 <div className="flex flex-col gap-0.5">
@@ -96,19 +94,19 @@ export default function PricingCard({
                     )}
                     {price && (
                         <div className="flex items-baseline gap-1">
-                            <span className="text-3xl sm:text-4xl font-black text-white tracking-tight tabular-nums">{price}</span>
+                            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#f4f4f5] tracking-[-0.03em] tabular-nums">{price}</span>
                             {!isCustomPrice && (
-                                <span className="text-neutral-500 text-xs sm:text-sm">{dict.pricing.perProjectSuffix}</span>
+                                <span className="text-[#a1a1aa] text-xs sm:text-sm">{dict.pricing.perProjectSuffix}</span>
                             )}
                         </div>
                     )}
                     {!price && (
                         <div className="flex items-baseline gap-1">
-                            <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">{dict.pricing.customPriceLabel}</span>
+                            <span className="font-display text-2xl sm:text-3xl font-semibold text-[#f4f4f5] tracking-[-0.03em]">{dict.pricing.customPriceLabel}</span>
                         </div>
                     )}
                 </div>
-                <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-neutral-400 leading-relaxed">
+                <p className="mt-3 sm:mt-4 text-sm text-[#b0b0ba] leading-[1.65]">
                     {description}
                 </p>
             </div>
@@ -142,8 +140,11 @@ export default function PricingCard({
                     highlight ? "bg-brand-green! text-black! hover:bg-brand-green/90! font-bold!" : ""
                 }`}
             >
-                {buttonLabel}
+                {dict.pricing.ctaLabel}
             </Button>
+            <p className="relative z-10 mt-3 text-center text-xs text-[#a1a1aa]">
+                {dict.pricing.ctaNote}
+            </p>
         </div>
     );
 }

@@ -36,49 +36,50 @@ export default function HeroStudio() {
     };
 
     return (
-        <section className="relative overflow-hidden min-h-screen flex items-center justify-center pt-20 bg-[#08090c]">
-            {/* Subtle directional vignette positioned solely behind visual column */}
+        <section className="relative z-10 overflow-hidden min-h-screen flex items-center justify-center pt-20 pb-8 sm:pt-24 sm:pb-12 bg-transparent">
+            {/* Soft luxury radial halo focused strictly behind the 3D cubes */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[70vw] max-w-[780px] aspect-square opacity-70"
+                className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[78vw] max-w-[880px] aspect-square opacity-85"
                 style={{
                     background:
-                        "radial-gradient(circle at 60% 50%, rgba(118, 253, 15, 0.08), transparent 64%)",
+                        "radial-gradient(circle at 58% 50%, rgba(118, 253, 15, 0.09), transparent 62%)",
                 }}
             />
+            {/* Delicate hairline cross-fade at hero bottom */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#202226] to-transparent"
+                className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#262930] to-transparent"
             />
 
             <Container className="relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                     {/* Text Content */}
                     <div className="lg:col-span-5 min-w-0 text-center lg:text-left">
-                        {/* Crisp Per-Word Masked Slide-Up */}
+                        {/* Crisp Per-Word Masked Slide-Up (with real spaces for screen readers & SEO) */}
                         <motion.h1
-                            className="text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem] font-bold tracking-tight text-white mb-6 leading-[1.08]"
+                            className="font-display text-[2.2rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.8rem] font-semibold tracking-[-0.03em] text-[#f4f4f5] mb-5 sm:mb-6 leading-[1.04] text-balance"
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
                         >
-                            {dict.hero.headline.split(" ").map((word, i) => {
+                            {dict.hero.headline.split(" ").map((word, i, arr) => {
                                 const cleanWord = word.toLowerCase().replace(/[^a-z0-9/]/g, "");
                                 const isHighlighted = dict.hero.highlightWords.some((hw) => {
                                     const cleanHw = hw.toLowerCase().replace(/[^a-z0-9/]/g, "");
                                     return cleanHw.length > 0 && cleanWord === cleanHw;
                                 });
                                 return (
-                                    <span
-                                        key={i}
-                                        className="inline-block overflow-hidden align-bottom pb-1 mr-2.5 sm:mr-3.5"
-                                    >
-                                        <motion.span
-                                            variants={wordVariants}
-                                            className={`inline-block ${isHighlighted ? "text-brand-green" : ""}`}
-                                        >
-                                            {word}
-                                        </motion.span>
+                                    <span key={i}>
+                                        <span className="inline-block overflow-hidden align-bottom pb-1">
+                                            <motion.span
+                                                variants={wordVariants}
+                                                className={`inline-block ${isHighlighted ? "text-brand-green" : ""}`}
+                                            >
+                                                {word}
+                                            </motion.span>
+                                        </span>
+                                        {i < arr.length - 1 ? " " : ""}
                                     </span>
                                 );
                             })}
@@ -88,7 +89,7 @@ export default function HeroStudio() {
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-base sm:text-lg text-neutral-400 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed"
+                            className="text-[15px] sm:text-lg text-[#b0b0ba] mb-6 sm:mb-8 max-w-[52ch] mx-auto lg:mx-0 leading-[1.65]"
                         >
                             {dict.hero.subheadline}
                         </motion.p>

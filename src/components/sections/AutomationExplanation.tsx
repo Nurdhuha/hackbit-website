@@ -89,7 +89,7 @@ export default function AutomationExplanation() {
     const finalGlow = useTransform(smoothProgress, [0.68, 0.94], [0.2, 0.85]);
 
     return (
-        <section id="automation" ref={containerRef} className="relative bg-[#08090c] scroll-mt-16">
+        <section id="automation" ref={containerRef} className="relative z-10 bg-transparent scroll-mt-16">
             {mounted ? (
                 <>
                     <div className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-[#202226] py-6 md:py-0">
@@ -110,12 +110,12 @@ export default function AutomationExplanation() {
 
                         <Container className="relative z-10 w-full">
                             <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
-                                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f4f4f5] mb-2 sm:mb-5">
+                                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.025em] leading-[1.1] text-[#f4f4f5] mb-3 sm:mb-5 text-balance">
                                     {dict.automation.titlePrefix}
                                     <span className="text-brand-green">{dict.automation.titleHighlight}</span>
                                     {dict.automation.titleSuffix}
                                 </h2>
-                                <p className="text-[#a1a1aa] text-sm sm:text-lg leading-relaxed">
+                                <p className="text-[#b0b0ba] text-sm sm:text-lg leading-[1.65] max-w-[58ch] mx-auto">
                                     {dict.automation.description}
                                 </p>
                             </div>
@@ -168,12 +168,22 @@ export default function AutomationExplanation() {
                                                         strokeLinecap="round"
                                                         style={{ pathLength: beam1Length }}
                                                     />
+                                                    <motion.path
+                                                        d={d}
+                                                        stroke="#d9ffba"
+                                                        strokeWidth="1.75"
+                                                        strokeLinecap="round"
+                                                        strokeDasharray="6 42"
+                                                        style={{ opacity: beam1Length }}
+                                                        animate={{ strokeDashoffset: [0, -48] }}
+                                                        transition={{ duration: 1.9 + i * 0.15, repeat: Infinity, ease: "linear" }}
+                                                    />
                                                 </g>
                                             )
                                         )}
                                     </svg>
                                 </div>
-                                <div className="md:hidden relative w-px h-5 sm:h-10 bg-[#202226]">
+                                <div className="md:hidden relative w-px h-8 bg-[#202226]">
                                     <motion.div
                                         className="absolute top-0 left-0 w-full bg-brand-green"
                                         style={{ height: line1MobileHeight }}
@@ -219,12 +229,22 @@ export default function AutomationExplanation() {
                                                         strokeLinecap="round"
                                                         style={{ pathLength: beam2Length }}
                                                     />
+                                                    <motion.path
+                                                        d={d}
+                                                        stroke="#d9ffba"
+                                                        strokeWidth="1.75"
+                                                        strokeLinecap="round"
+                                                        strokeDasharray="6 42"
+                                                        style={{ opacity: beam2Length }}
+                                                        animate={{ strokeDashoffset: [0, -48] }}
+                                                        transition={{ duration: 1.9 + i * 0.15, repeat: Infinity, ease: "linear", delay: 0.35 }}
+                                                    />
                                                 </g>
                                             )
                                         )}
                                     </svg>
                                 </div>
-                                <div className="md:hidden relative w-px h-5 sm:h-10 bg-[#202226]">
+                                <div className="md:hidden relative w-px h-8 bg-[#202226]">
                                     <motion.div
                                         className="absolute top-0 left-0 w-full bg-brand-green"
                                         style={{ height: line2MobileHeight }}

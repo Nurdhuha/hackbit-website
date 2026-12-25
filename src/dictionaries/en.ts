@@ -35,8 +35,6 @@ export const enDictionary: StudioDictionary = {
         statusLabel: "Live",
         sampleBadge: "Sample",
         efficiencyLabel: "Efficiency",
-        modeManual: "Manual",
-        modeAutomated: "Automated",
         inputEdgeLabel: "Input: Chats & Data",
         outputEdgeLabel: "Output: Synced & Sent",
         compression: {
@@ -69,6 +67,15 @@ export const enDictionary: StudioDictionary = {
         jumpToLabel: "Jump to",
         manualStamp: "TOO\nSLOW",
         costStat: "LOST",
+        manualQueue: {
+            header: "Manual Work Queue",
+            status: "Backlogged",
+            items: [
+                { label: "Copy orders from WhatsApp", tag: "Manual" },
+                { label: "Verify payment screenshots", tag: "Delayed" },
+                { label: "Update weekly spreadsheets", tag: "Pending" },
+            ],
+        },
         chapters: [
             {
                 id: "trap",
@@ -109,7 +116,7 @@ export const enDictionary: StudioDictionary = {
         titleSuffix: " Works",
         description:
             "We connect the apps your team already uses so leads, orders, and form entries flow straight into dashboards, alerts, and invoices.",
-        stage1Title: "Data Sources (Input)",
+        stage1Title: "Inputs",
         stage1Items: [
             { name: "WhatsApp & Chat", icon: "message", color: "text-green-400" },
             { name: "Google Sheets & DB", icon: "sheet", color: "text-green-600" },
@@ -117,7 +124,7 @@ export const enDictionary: StudioDictionary = {
         ],
         stage2Title: "Automation Engine",
         stage2Subtitle: "24/7 AI Processing",
-        stage3Title: "Output",
+        stage3Title: "Outputs",
         stage3Items: [
             { name: "Real-time Dashboard", icon: "chart", color: "text-purple-400" },
             { name: "Instant Notifications", icon: "bell", color: "text-yellow-400" },
@@ -130,6 +137,8 @@ export const enDictionary: StudioDictionary = {
         customPriceLabel: "Custom",
         perProjectSuffix: "/project",
         selectButtonPrefix: "Select",
+        ctaLabel: "Start Consultation",
+        ctaNote: "Direct WhatsApp discussion, no commitment.",
         whatsappTemplate: "Hello Hackbit Studio, I would like to consult regarding the {planName} package.",
         plans: [
             {

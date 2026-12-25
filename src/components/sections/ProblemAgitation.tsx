@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform, MotionValue, useSpring, useMotionValue
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { useLocale } from "@/context/LocaleContext";
-import { AlertTriangle, TrendingDown, Zap, ArrowRight, Clock } from "lucide-react";
+import { AlertTriangle, TrendingDown, Zap, ArrowRight, Clock3 } from "lucide-react";
 
 const emptySubscribe = () => () => {};
 
@@ -141,10 +141,10 @@ function StorySlideItem({
                 <Icon className="w-4 h-4" />
                 <span>{chapter.label}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-extrabold text-white leading-tight mb-3 sm:mb-6">
+            <h2 className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.75rem] font-semibold tracking-[-0.025em] text-[#f4f4f5] leading-[1.12] mb-3 sm:mb-5 text-balance">
                 {chapter.title}
             </h2>
-            <p className="text-neutral-400 text-sm sm:text-base lg:text-xl leading-relaxed max-w-2xl mb-6 sm:mb-10">
+            <p className="text-[#b0b0ba] text-sm sm:text-base lg:text-lg leading-[1.65] max-w-[54ch] mb-6 sm:mb-9">
                 {chapter.sub}
             </p>
             {isLast && (
@@ -218,27 +218,43 @@ function MobileVisualItem({
 
 // ─── Visual Components (Chapter-Synced Micro-Animations) ─────────────────────
 
-// Manual Process Overhead
+// Manual Process Queue — grounded bottleneck card matching the #0f1012 system
 function ManualProcessVisual() {
     const { dict } = useLocale();
+    const { manualQueue } = dict.problem;
+
     return (
-        <div className="flex flex-col items-center justify-center p-4 sm:p-10 bg-[#0f1012] rounded-2xl border border-red-500/25 shadow-xl w-full max-w-[240px] sm:max-w-sm">
-            <Clock className="w-8 h-8 sm:w-16 sm:h-16 text-red-500 mb-3 sm:mb-8 opacity-40 animate-spin-slow" />
-            <div className="relative flex items-center justify-center">
-                <div className="absolute inset-0 bg-red-500/20 blur-3xl animate-pulse rounded-full" />
-                <div className="relative w-20 h-20 sm:w-32 sm:h-32 rounded-full border-4 border-red-500/30 flex items-center justify-center px-2">
-                    <motion.span
-                        className="text-sm sm:text-xl font-black text-red-500 glitch-text text-center leading-tight whitespace-pre-line"
-                        animate={{ opacity: [1, 0.55, 1] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                        {dict.problem.manualStamp}
-                    </motion.span>
+        <div className="bg-[#0f1012] rounded-2xl border border-[#202226] shadow-xl w-full max-w-[260px] sm:max-w-sm overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#202226] bg-[#0b0c0f] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                    <Clock3 className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                    <span className="text-xs font-medium text-[#f4f4f5] truncate">
+                        {manualQueue.header}
+                    </span>
                 </div>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider text-red-400 bg-red-500/10 border border-red-500/20 shrink-0">
+                    {manualQueue.status}
+                </span>
             </div>
-            <p className="mt-3 sm:mt-8 text-red-400 font-mono text-[9px] sm:text-[10px] tracking-[0.3em] uppercase text-center whitespace-pre-line">
-                {dict.problem.chapters[0]?.visualBadge}
-            </p>
+            <div className="divide-y divide-[#1a1d22]">
+                {manualQueue.items.map((item, idx) => (
+                    <div key={idx} className="px-4 py-3 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${
+                                    idx === 0 ? "bg-red-400" : idx === 1 ? "bg-amber-400" : "bg-neutral-500"
+                                }`}
+                            />
+                            <span className="text-xs text-[#e4e4e7] truncate">
+                                {item.label}
+                            </span>
+                        </div>
+                        <span className="text-[10px] font-mono text-[#a1a1aa] shrink-0">
+                            {item.tag}
+                        </span>
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -299,28 +315,29 @@ function ComparisonTable({ isActive }: { isActive: boolean }) {
             </p>
             <div className="space-y-4 sm:space-y-5">
                 {dict.problem.comparison.map((item, idx) => {
-                    const isGood = item.color.includes("green");
-                    const targetWidth = isGood ? 95 : 30;
+                    const isAutomated = item.color.includes("green");
+                    // Duration bars: manual takes long (92%), automated finishes near-instantly (14%)
+                    const targetWidth = isAutomated ? 14 : 92;
                     return (
                         <div key={idx} className="space-y-2">
-                            <div className="flex justify-between items-baseline text-white">
-                                <span className="text-xs sm:text-sm font-semibold">{item.label}</span>
+                            <div className="flex justify-between items-baseline text-[#f4f4f5]">
+                                <span className="text-xs sm:text-sm font-medium">{item.label}</span>
                                 <span
-                                    className={`text-lg sm:text-xl font-black font-mono tabular-nums ${
-                                        isGood ? "text-brand-green" : "text-red-400"
+                                    className={`text-sm sm:text-base font-bold font-mono tabular-nums ${
+                                        isAutomated ? "text-brand-green" : "text-red-400"
                                     }`}
                                 >
                                     {item.value}
                                 </span>
                             </div>
-                            <div className="h-2.5 sm:h-3 bg-neutral-800 rounded-full overflow-hidden">
+                            <div className="h-2.5 bg-[#15171a] border border-[#202226] rounded-full overflow-hidden">
                                 <motion.div
                                     className={`h-full rounded-full ${item.color}`}
                                     initial={{ width: "0%" }}
                                     animate={{ width: isActive ? `${targetWidth}%` : "0%" }}
                                     transition={{
-                                        duration: 0.9,
-                                        delay: isActive ? 0.15 + idx * 0.2 : 0,
+                                        duration: 0.75,
+                                        delay: isActive ? 0.12 + idx * 0.16 : 0,
                                         ease: [0.22, 1, 0.36, 1],
                                     }}
                                 />
@@ -402,7 +419,7 @@ export default function ProblemAgitation() {
     };
 
     return (
-        <section ref={containerRef} className="relative bg-[#08090c]">
+        <section ref={containerRef} className="relative z-10 bg-transparent">
             {mounted ? (
                 <>
                     <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden border-y border-[#202226]">
@@ -414,8 +431,9 @@ export default function ProblemAgitation() {
 
                         <Container className="h-full w-full flex items-center">
                             <div className="relative w-full h-[65vh] sm:h-[60vh] lg:h-[70vh] flex items-center sm:pl-12 lg:pl-16">
-                                {/* Interactive Chapter Dots */}
-                                <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:flex flex-col gap-3 z-20">
+                                {/* Interactive Chapter Dots with vertical connecting rail */}
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:flex flex-col items-center gap-3 z-20">
+                                    <span aria-hidden="true" className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-px bg-[#202226]" />
                                     {chapters.map((ch, i) => (
                                         <ProgressDot
                                             key={ch.id}
@@ -458,7 +476,7 @@ export default function ProblemAgitation() {
                                     </div>
 
                                     {/* Desktop visual */}
-                                    <div className="hidden lg:flex relative lg:col-span-5 min-w-0 h-[60vh] items-center justify-center">
+                                    <div className="hidden lg:flex relative lg:col-span-5 min-w-0 h-[60vh] items-center justify-center overflow-hidden">
                                         <div className="relative w-full h-full">
                                             {chapters.map((_, i) => (
                                                 <VisualPanelItem
@@ -469,7 +487,7 @@ export default function ProblemAgitation() {
                                                 />
                                             ))}
                                         </div>
-                                        <div className="absolute -inset-32 bg-brand-green/5 blur-[160px] rounded-full -z-10 bg-radial pointer-events-none" />
+                                        <div className="pointer-events-none absolute inset-0 bg-radial from-brand-green/[0.04] to-transparent -z-10" />
                                     </div>
                                 </div>
                             </div>

@@ -28,8 +28,6 @@ export interface StudioDictionary {
         statusLabel: string;
         sampleBadge: string;
         efficiencyLabel: string;
-        modeManual: string;
-        modeAutomated: string;
         inputEdgeLabel: string;
         outputEdgeLabel: string;
         compression: {
@@ -58,6 +56,11 @@ export interface StudioDictionary {
         jumpToLabel: string;
         manualStamp: string;
         costStat: string;
+        manualQueue: {
+            header: string;
+            status: string;
+            items: { label: string; tag: string }[];
+        };
         chapters: {
             id: string;
             label: string;
@@ -88,6 +91,8 @@ export interface StudioDictionary {
         customPriceLabel: string;
         perProjectSuffix: string;
         selectButtonPrefix: string;
+        ctaLabel: string;
+        ctaNote: string;
         whatsappTemplate: string;
         plans: {
             name: string;

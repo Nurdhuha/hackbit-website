@@ -35,8 +35,6 @@ export const idDictionary: StudioDictionary = {
         statusLabel: "Aktif",
         sampleBadge: "Ilustrasi",
         efficiencyLabel: "Efisiensi",
-        modeManual: "Manual",
-        modeAutomated: "Otomasi",
         inputEdgeLabel: "Input: Chat & Data",
         outputEdgeLabel: "Output: Tercatat & Terkirim",
         compression: {
@@ -69,6 +67,15 @@ export const idDictionary: StudioDictionary = {
         jumpToLabel: "Lompat ke",
         manualStamp: "TERLALU\nLAMBAT",
         costStat: "HILANG",
+        manualQueue: {
+            header: "Antrean Kerja Manual",
+            status: "Menumpuk",
+            items: [
+                { label: "Salin pesanan dari WhatsApp", tag: "Manual" },
+                { label: "Cek ulang bukti transfer", tag: "Tertunda" },
+                { label: "Rekap laporan ke spreadsheet", tag: "Menunggu" },
+            ],
+        },
         chapters: [
             {
                 id: "trap",
@@ -109,7 +116,7 @@ export const idDictionary: StudioDictionary = {
         titleSuffix: " Bekerja?",
         description:
             "Kami menghubungkan aplikasi yang sudah Anda pakai agar data mengalir langsung dari chat dan formulir ke laporan serta notifikasi tanpa salin tempel.",
-        stage1Title: "Sumber Data (Input)",
+        stage1Title: "Sumber Data",
         stage1Items: [
             { name: "WhatsApp & Chat", icon: "message", color: "text-green-400" },
             { name: "Google Sheets & Database", icon: "sheet", color: "text-green-600" },
@@ -117,7 +124,7 @@ export const idDictionary: StudioDictionary = {
         ],
         stage2Title: "Mesin Otomasi",
         stage2Subtitle: "Pemrosesan AI 24/7",
-        stage3Title: "Hasil Akhir (Output)",
+        stage3Title: "Hasil Akhir",
         stage3Items: [
             { name: "Dashboard Real-time", icon: "chart", color: "text-purple-400" },
             { name: "Notifikasi Otomatis", icon: "bell", color: "text-yellow-400" },
@@ -130,6 +137,8 @@ export const idDictionary: StudioDictionary = {
         customPriceLabel: "Kustom",
         perProjectSuffix: "/proyek",
         selectButtonPrefix: "Pilih",
+        ctaLabel: "Mulai Konsultasi",
+        ctaNote: "Diskusi langsung via WhatsApp, tanpa komitmen.",
         whatsappTemplate: "Halo Hackbit Studio, saya tertarik konsultasi mengenai paket {planName}.",
         plans: [
             {
