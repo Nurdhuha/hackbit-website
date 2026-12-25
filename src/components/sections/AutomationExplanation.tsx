@@ -1,22 +1,53 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import { motion, useMotionValueEvent, useScroll, useTransform, useSpring } from "framer-motion";
 import Container from "@/components/ui/Container";
 import { useLocale } from "@/context/LocaleContext";
+import { canRunHardwareWebGL } from "@/lib/webgl";
 import { Bot, Database, Zap, FileSpreadsheet, MessageSquare, Mail, LineChart, FileText, Bell } from "lucide-react";
 
+const EngineCore3D = dynamic(
+    () => import("@/components/three/EngineCore3D"),
+    { ssr: false }
+);
+
 const emptySubscribe = () => () => {};
+
+function EngineCoreFallback() {
+    return (
+        <div className="relative w-20 h-20 sm:w-40 sm:h-40 flex items-center justify-center mx-auto">
+            <div className="absolute inset-0 border border-[#272a30] rounded-full" />
+            <div className="absolute inset-2 sm:inset-3 border border-brand-green/35 border-dashed rounded-full animate-spin-slow" />
+            <div className="relative bg-[#0f1012] border border-brand-green/70 p-3 sm:p-6 rounded-full">
+                <Bot className="w-6 h-6 sm:w-12 sm:h-12 text-brand-green" />
+            </div>
+        </div>
+    );
+}
 
 export default function AutomationExplanation() {
     const { dict } = useLocale();
     const containerRef = useRef<HTMLDivElement>(null);
+    const progressRef = useRef(0);
+    const [contextLost, setContextLost] = useState(false);
 
     const mounted = useSyncExternalStore(
         emptySubscribe,
         () => true,
         () => false
     );
+
+    const webglEnabled = useSyncExternalStore(
+        emptySubscribe,
+        () => canRunHardwareWebGL(),
+        () => false
+    );
+
+    const handleContextLost = useCallback(() => {
+        setContextLost(true);
+    }, []);
 
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -29,78 +60,93 @@ export default function AutomationExplanation() {
         restDelta: 0.001,
     });
 
-    // Structurally visible on initial anchor entry (opacity >= 0.45) and peaks to 1 cleanly on scroll
+    // Update mutable ref for EngineCore3D without triggering React re-renders
+    useMotionValueEvent(smoothProgress, "change", (latest) => {
+        progressRef.current = latest;
+    });
+
+    // Structurally visible on initial anchor entry and peaks cleanly on scroll
     const inputOpacity = useTransform(smoothProgress, [0, 0.16], [0.55, 1]);
     const inputY = useTransform(smoothProgress, [0, 0.16], [16, 0]);
 
-    // Line 1 draws smoothly
-    const line1Progress = useTransform(smoothProgress, [0.1, 0.36], ["0%", "100%"]);
+    // Curved SVG beam drawing progress
+    const beam1Length = useTransform(smoothProgress, [0.08, 0.38], [0, 1]);
+    const line1MobileHeight = useTransform(smoothProgress, [0.08, 0.38], ["0%", "100%"]);
 
     // Engine scales & illuminates
-    const engineOpacity = useTransform(smoothProgress, [0.15, 0.45], [0.45, 1]);
+    const engineOpacity = useTransform(smoothProgress, [0.15, 0.45], [0.55, 1]);
     const engineScale = useTransform(smoothProgress, [0.15, 0.45], [0.92, 1]);
 
-    // Line 2 draws smoothly
-    const line2Progress = useTransform(smoothProgress, [0.42, 0.72], ["0%", "100%"]);
+    // Curved SVG beam 2 progress
+    const beam2Length = useTransform(smoothProgress, [0.42, 0.72], [0, 1]);
+    const line2MobileHeight = useTransform(smoothProgress, [0.42, 0.72], ["0%", "100%"]);
 
     // Output illuminates
-    const outputOpacity = useTransform(smoothProgress, [0.45, 0.78], [0.4, 1]);
+    const outputOpacity = useTransform(smoothProgress, [0.45, 0.78], [0.45, 1]);
     const outputY = useTransform(smoothProgress, [0.45, 0.78], [-16, 0]);
 
-    // Final ambient glow
-    const finalGlow = useTransform(smoothProgress, [0.7, 0.92], [0.15, 1]);
+    // Restrained hub glow
+    const finalGlow = useTransform(smoothProgress, [0.68, 0.94], [0.2, 0.85]);
 
     return (
-        <section id="automation" ref={containerRef} className="relative bg-neutral-950 scroll-mt-16">
+        <section id="automation" ref={containerRef} className="relative bg-[#08090c] scroll-mt-16">
             {mounted ? (
                 <>
-                    <div className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-neutral-900 py-6 md:py-0">
-                        {/* Background Glows */}
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] sm:w-[800px] sm:h-[800px] bg-brand-green/5 blur-[100px] sm:blur-[120px] rounded-full pointer-events-none" />
-
+                    <div className="sticky top-0 h-dvh w-full flex flex-col justify-center items-center overflow-hidden border-y border-[#202226] py-6 md:py-0">
+                        {/* Subtle radial hub spotlight */}
                         <motion.div
                             style={{ opacity: finalGlow }}
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] sm:w-[1000px] sm:h-[1000px] bg-brand-green/10 blur-[120px] sm:blur-[150px] rounded-full pointer-events-none"
-                        />
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full"
+                        >
+                            <div
+                                className="w-full h-full rounded-full"
+                                style={{
+                                    background:
+                                        "radial-gradient(circle, rgba(118,253,15,0.08) 0%, transparent 65%)",
+                                }}
+                            />
+                        </motion.div>
 
                         <Container className="relative z-10 w-full">
                             <div className="text-center max-w-3xl mx-auto mb-6 md:mb-16">
-                                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-2 sm:mb-6">
+                                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f4f4f5] mb-2 sm:mb-5">
                                     {dict.automation.titlePrefix}
                                     <span className="text-brand-green">{dict.automation.titleHighlight}</span>
                                     {dict.automation.titleSuffix}
                                 </h2>
-                                <p className="text-neutral-400 text-sm sm:text-lg lg:text-xl">
+                                <p className="text-[#a1a1aa] text-sm sm:text-lg leading-relaxed">
                                     {dict.automation.description}
                                 </p>
                             </div>
 
-                            <div className="relative max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
+                            <div className="relative max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2 md:gap-0">
                                 {/* Stage 1: Inputs */}
                                 <motion.div
                                     style={{ opacity: inputOpacity, y: inputY }}
-                                    className="flex-1 w-full md:w-auto"
+                                    className="flex-1 w-full md:w-auto min-w-0"
                                 >
-                                    <div className="bg-neutral-900/80 border border-neutral-800 hover:border-neutral-700 p-3 sm:p-6 rounded-2xl backdrop-blur-md shadow-xl relative z-20 transition-colors duration-200">
-                                        <h3 className="text-white font-bold mb-2 sm:mb-4 flex items-center justify-center gap-2 text-sm sm:text-base">
-                                            <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" /> {dict.automation.stage1Title}
+                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3.5 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
+                                        <h3 className="text-[#f4f4f5] font-semibold mb-2.5 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-sm sm:text-base">
+                                            <Zap className="w-4 h-4 text-orange-400 shrink-0" />
+                                            <span>{dict.automation.stage1Title}</span>
                                         </h3>
-                                        <div className="flex flex-col gap-1.5 sm:gap-3">
-                                            <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
-                                                <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5 text-green-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                        <div className="flex flex-col gap-1.5 sm:gap-2.5">
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <MessageSquare className="w-4 h-4 text-green-400 shrink-0" />
+                                                <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage1Items[0]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
-                                                <FileSpreadsheet className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <FileSpreadsheet className="w-4 h-4 text-emerald-500 shrink-0" />
+                                                <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage1Items[1]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
-                                                <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <Mail className="w-4 h-4 text-sky-400 shrink-0" />
+                                                <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage1Items[2]?.name}
                                                 </span>
                                             </div>
@@ -108,95 +154,109 @@ export default function AutomationExplanation() {
                                     </div>
                                 </motion.div>
 
-                                {/* Connecting Line 1 */}
-                                <div className="hidden md:flex relative w-16 lg:w-24 h-px bg-neutral-800 items-center justify-center">
-                                    <motion.div
-                                        className="absolute top-0 left-0 h-full bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.8)]"
-                                        style={{ width: line1Progress }}
-                                    />
-                                    <motion.div
-                                        className="absolute w-2 h-2 rounded-full bg-white shadow-[0_0_8px_white]"
-                                        style={{ left: line1Progress, opacity: engineOpacity, x: "-50%" }}
-                                        animate={{ scale: [1, 1.5, 1] }}
-                                        transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-                                    />
+                                {/* Desktop Curved Animated SVG Beams: Stage 1 -> Core */}
+                                <div className="hidden md:flex items-center justify-center w-20 lg:w-28 h-40 shrink-0" aria-hidden="true">
+                                    <svg viewBox="0 0 112 160" className="w-full h-full overflow-visible" fill="none">
+                                        {["M 0 36 C 54 36, 58 80, 112 80", "M 0 80 L 112 80", "M 0 124 C 54 124, 58 80, 112 80"].map(
+                                            (d, i) => (
+                                                <g key={i}>
+                                                    <path d={d} stroke="#202226" strokeWidth="1.75" />
+                                                    <motion.path
+                                                        d={d}
+                                                        stroke="#76fd0f"
+                                                        strokeWidth="1.75"
+                                                        strokeLinecap="round"
+                                                        style={{ pathLength: beam1Length }}
+                                                    />
+                                                </g>
+                                            )
+                                        )}
+                                    </svg>
                                 </div>
-                                <div className="md:hidden relative w-px h-4 sm:h-12 bg-neutral-800 flex items-center justify-center">
+                                <div className="md:hidden relative w-px h-5 sm:h-10 bg-[#202226]">
                                     <motion.div
-                                        className="absolute top-0 left-0 w-full bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.8)]"
-                                        style={{ height: line1Progress }}
+                                        className="absolute top-0 left-0 w-full bg-brand-green"
+                                        style={{ height: line1MobileHeight }}
                                     />
                                 </div>
 
-                                {/* Stage 2: Processing Engine */}
+                                {/* Stage 2: Scroll-Synced 3D Core */}
                                 <motion.div
                                     style={{ opacity: engineOpacity, scale: engineScale }}
-                                    className="shrink-0 relative z-10 py-2 sm:py-0"
+                                    className="shrink-0 relative z-10 py-1 sm:py-0"
                                 >
-                                    <div className="relative w-20 h-20 sm:w-40 sm:h-40 flex items-center justify-center mx-auto">
-                                        <div className="absolute inset-0 border-2 border-brand-green/30 rounded-full animate-spin-slow" />
-                                        <div className="absolute inset-2 sm:inset-3 border border-brand-green/20 border-dashed rounded-full animate-reverse-spin" />
-
-                                        <motion.div
-                                            style={{ opacity: finalGlow }}
-                                            className="absolute inset-0 bg-brand-green/20 rounded-full blur-xl animate-pulse"
-                                        />
-
-                                        <div className="relative bg-neutral-900 border-2 border-brand-green p-3 sm:p-6 rounded-full shadow-[0_0_30px_rgba(57,255,20,0.3)]">
-                                            <Bot className="w-6 h-6 sm:w-12 sm:h-12 text-brand-green" />
-                                        </div>
+                                    <div className="relative w-28 h-28 sm:w-44 sm:h-44 lg:w-48 lg:h-48 mx-auto flex items-center justify-center">
+                                        {webglEnabled && !contextLost ? (
+                                            <EngineCore3D
+                                                progressRef={progressRef}
+                                                onContextLost={handleContextLost}
+                                            />
+                                        ) : (
+                                            <EngineCoreFallback />
+                                        )}
                                     </div>
-                                    <div className="text-center mt-3 sm:mt-4">
-                                        <h3 className="text-white font-bold text-sm sm:text-base">{dict.automation.stage2Title}</h3>
-                                        <p className="text-[10px] sm:text-xs text-brand-green mt-1">{dict.automation.stage2Subtitle}</p>
+                                    <div className="text-center mt-2 sm:mt-3">
+                                        <h3 className="text-[#f4f4f5] font-semibold text-sm sm:text-base">
+                                            {dict.automation.stage2Title}
+                                        </h3>
+                                        <p className="text-[11px] font-mono text-brand-green mt-0.5">
+                                            {dict.automation.stage2Subtitle}
+                                        </p>
                                     </div>
                                 </motion.div>
 
-                                {/* Connecting Line 2 */}
-                                <div className="hidden md:flex relative w-16 lg:w-24 h-px bg-neutral-800 items-center justify-center">
-                                    <motion.div
-                                        className="absolute top-0 left-0 h-full bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.8)]"
-                                        style={{ width: line2Progress }}
-                                    />
-                                    <motion.div
-                                        className="absolute w-2 h-2 rounded-full bg-white shadow-[0_0_8px_white]"
-                                        style={{ left: line2Progress, opacity: outputOpacity, x: "-50%" }}
-                                        animate={{ scale: [1, 1.5, 1] }}
-                                        transition={{ duration: 1, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                                    />
+                                {/* Desktop Curved Animated SVG Beams: Core -> Stage 3 */}
+                                <div className="hidden md:flex items-center justify-center w-20 lg:w-28 h-40 shrink-0" aria-hidden="true">
+                                    <svg viewBox="0 0 112 160" className="w-full h-full overflow-visible" fill="none">
+                                        {["M 0 80 C 54 80, 58 36, 112 36", "M 0 80 L 112 80", "M 0 80 C 54 80, 58 124, 112 124"].map(
+                                            (d, i) => (
+                                                <g key={i}>
+                                                    <path d={d} stroke="#202226" strokeWidth="1.75" />
+                                                    <motion.path
+                                                        d={d}
+                                                        stroke="#76fd0f"
+                                                        strokeWidth="1.75"
+                                                        strokeLinecap="round"
+                                                        style={{ pathLength: beam2Length }}
+                                                    />
+                                                </g>
+                                            )
+                                        )}
+                                    </svg>
                                 </div>
-                                <div className="md:hidden relative w-px h-4 sm:h-12 bg-neutral-800 flex items-center justify-center">
+                                <div className="md:hidden relative w-px h-5 sm:h-10 bg-[#202226]">
                                     <motion.div
-                                        className="absolute top-0 left-0 w-full bg-brand-green shadow-[0_0_10px_rgba(57,255,20,0.8)]"
-                                        style={{ height: line2Progress }}
+                                        className="absolute top-0 left-0 w-full bg-brand-green"
+                                        style={{ height: line2MobileHeight }}
                                     />
                                 </div>
 
                                 {/* Stage 3: Outputs */}
                                 <motion.div
                                     style={{ opacity: outputOpacity, y: outputY }}
-                                    className="flex-1 w-full md:w-auto"
+                                    className="flex-1 w-full md:w-auto min-w-0"
                                 >
-                                    <div className="bg-neutral-900/80 border border-neutral-800 hover:border-neutral-700 p-3 sm:p-6 rounded-2xl backdrop-blur-md shadow-xl relative z-20 transition-colors duration-200">
-                                        <h3 className="text-white font-bold mb-2 sm:mb-4 flex items-center justify-center gap-2 text-sm sm:text-base">
-                                            <Database className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" /> {dict.automation.stage3Title}
+                                    <div className="bg-[#0f1012] border border-[#202226] hover:border-[#2e3239] p-3.5 sm:p-6 rounded-2xl relative z-20 transition-colors duration-200">
+                                        <h3 className="text-[#f4f4f5] font-semibold mb-2.5 sm:mb-4 flex items-center justify-center md:justify-start gap-2 text-sm sm:text-base">
+                                            <Database className="w-4 h-4 text-sky-400 shrink-0" />
+                                            <span>{dict.automation.stage3Title}</span>
                                         </h3>
-                                        <div className="flex flex-col gap-1.5 sm:gap-3">
-                                            <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
-                                                <LineChart className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                        <div className="flex flex-col gap-1.5 sm:gap-2.5">
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <LineChart className="w-4 h-4 text-emerald-400 shrink-0" />
+                                                <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage3Items[0]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
-                                                <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <Bell className="w-4 h-4 text-amber-400 shrink-0" />
+                                                <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage3Items[1]?.name}
                                                 </span>
                                             </div>
-                                            <div className="flex items-center gap-2 sm:gap-3 bg-black/60 hover:bg-black/80 p-2 sm:p-3 rounded-lg border border-neutral-800/60 hover:border-brand-green/40 transition-colors duration-200">
-                                                <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 shrink-0" />
-                                                <span className="text-xs sm:text-sm text-neutral-300">
+                                            <div className="flex items-center gap-2.5 bg-[#15171a] px-3 py-2 sm:py-2.5 rounded-lg border border-[#202226] hover:border-brand-green/35 transition-colors duration-150">
+                                                <FileText className="w-4 h-4 text-rose-400 shrink-0" />
+                                                <span className="text-xs sm:text-sm text-[#e4e4e7]">
                                                     {dict.automation.stage3Items[2]?.name}
                                                 </span>
                                             </div>
@@ -207,7 +267,7 @@ export default function AutomationExplanation() {
                         </Container>
                     </div>
 
-                    {/* Tightened scroll runway for punchier pipeline reveal */}
+                    {/* Scroll runway preserved for sticky pipeline reveal */}
                     <div className="h-[160vh] pointer-events-none" />
                 </>
             ) : (

@@ -23,14 +23,9 @@ export default function HomePage({ locale }: HomePageProps) {
     return (
         <LocaleProvider locale={locale}>
             <main
-                className="relative min-h-screen bg-black text-white selection:bg-brand-green selection:text-black"
+                className="relative min-h-screen bg-[#08090c] text-[#f4f4f5] selection:bg-brand-green selection:text-black"
                 style={{ overflowX: "clip" }}
             >
-                {/* Animated Background Blobs */}
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-brand-green/10 rounded-full blur-[120px] animate-float pointer-events-none" />
-                <div className="absolute bottom-[10%] right-[-10%] w-[35%] h-[35%] bg-brand-green/5 rounded-full blur-[100px] animate-float-delayed pointer-events-none" />
-                <div className="absolute top-[30%] right-[10%] w-[25%] h-[25%] bg-white/5 rounded-full blur-[80px] animate-float pointer-events-none" />
-
                 <Navbar />
                 <HeroStudio />
                 <TechStack />

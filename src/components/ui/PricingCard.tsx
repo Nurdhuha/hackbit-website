@@ -47,11 +47,11 @@ export default function PricingCard({
         <div
             ref={cardRef}
             onMouseMove={handleMouseMove}
-            className={`group relative flex flex-col p-5 sm:p-8 rounded-2xl sm:rounded-3xl border transition-all duration-300 ${
+            className={`group relative flex flex-col p-6 sm:p-8 rounded-2xl border transition-colors duration-200 ${
                 highlight
-                    ? "bg-gradient-to-b from-neutral-900 to-neutral-950 border-brand-green/35 hover:border-brand-green/60 shadow-[0_0_40px_rgba(118,253,15,0.1)] sm:scale-105 z-10"
-                    : "bg-black border-neutral-800 hover:border-neutral-700"
-            } ${isPromo ? "ring-2 ring-brand-green/20 ring-offset-2 sm:ring-offset-4 ring-offset-black" : ""}`}
+                    ? "bg-[#0f1012] border-[#262a31] hover:border-brand-green/45 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)] z-10"
+                    : "bg-[#0b0c0f] border-[#202226] hover:border-[#2e3239]"
+            }`}
         >
             {/* Subtle Border Beam for highlighted plan */}
             {highlight && (

@@ -50,8 +50,12 @@
 }
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #08090c;
+  --surface: #0f1012;
+  --surface-raised: #15171a;
+  --border-hairline: #202226;
+  --foreground: #f4f4f5;
+  --muted: #a1a1aa;
   --brand-green: #76fd0f;
 }
 

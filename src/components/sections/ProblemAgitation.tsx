@@ -222,7 +222,7 @@ function MobileVisualItem({
 function ManualProcessVisual() {
     const { dict } = useLocale();
     return (
-        <div className="flex flex-col items-center justify-center p-4 sm:p-12 bg-red-950/20 rounded-2xl sm:rounded-3xl border border-red-500/20 backdrop-blur-md shadow-2xl w-full max-w-[240px] sm:max-w-sm">
+        <div className="flex flex-col items-center justify-center p-4 sm:p-10 bg-[#0f1012] rounded-2xl border border-red-500/25 shadow-xl w-full max-w-[240px] sm:max-w-sm">
             <Clock className="w-8 h-8 sm:w-16 sm:h-16 text-red-500 mb-3 sm:mb-8 opacity-40 animate-spin-slow" />
             <div className="relative flex items-center justify-center">
                 <div className="absolute inset-0 bg-red-500/20 blur-3xl animate-pulse rounded-full" />
@@ -249,7 +249,7 @@ function RevenueDropVisual({ isActive }: { isActive: boolean }) {
     const barHeights = [40, 70, 50, 90, 30, 10];
 
     return (
-        <div className="flex flex-col items-center justify-center p-6 sm:p-12 bg-orange-950/20 rounded-2xl sm:rounded-3xl border border-orange-500/20 backdrop-blur-md shadow-2xl w-full max-w-[240px] sm:max-w-sm">
+        <div className="flex flex-col items-center justify-center p-6 sm:p-10 bg-[#0f1012] rounded-2xl border border-orange-500/25 shadow-xl w-full max-w-[240px] sm:max-w-sm">
             <div className="flex items-end gap-2 sm:gap-2.5 mb-6 sm:mb-8 h-24 sm:h-32">
                 {barHeights.map((h, i) => (
                     <motion.div
@@ -293,7 +293,7 @@ function RevenueDropVisual({ isActive }: { isActive: boolean }) {
 function ComparisonTable({ isActive }: { isActive: boolean }) {
     const { dict } = useLocale();
     return (
-        <div className="bg-neutral-900/60 backdrop-blur-lg rounded-2xl sm:rounded-2xl p-4 sm:p-8 border border-neutral-800 shadow-2xl w-full max-w-[240px] sm:max-w-sm">
+        <div className="bg-[#0f1012] rounded-2xl p-4 sm:p-8 border border-[#202226] shadow-xl w-full max-w-[240px] sm:max-w-sm">
             <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500 mb-4 sm:mb-6">
                 {dict.problem.comparisonTitle}
             </p>
@@ -337,23 +337,23 @@ const VISUALS = [ManualProcessVisual, RevenueDropVisual, ComparisonTable];
 
 // ─── Dynamic Background Glow ─────────────────────────────────────────────────
 function DynamicBackground({ scrollYProgress }: { scrollYProgress: MotionValue<number> }) {
-    const redOpacity = useTransform(scrollYProgress, [0, 0.28, 0.36], [0.65, 0.6, 0]);
-    const orangeOpacity = useTransform(scrollYProgress, [0.28, 0.36, 0.62, 0.69], [0, 0.65, 0.65, 0]);
-    const greenOpacity = useTransform(scrollYProgress, [0.62, 0.70, 1], [0, 0.65, 0.55]);
+    const redOpacity = useTransform(scrollYProgress, [0, 0.28, 0.36], [0.45, 0.4, 0]);
+    const orangeOpacity = useTransform(scrollYProgress, [0.28, 0.36, 0.62, 0.69], [0, 0.45, 0.45, 0]);
+    const greenOpacity = useTransform(scrollYProgress, [0.62, 0.70, 1], [0, 0.45, 0.35]);
 
     return (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <motion.div
-                className="absolute top-1/3 left-1/4 w-[600px] h-[600px] rounded-full blur-[200px]"
-                style={{ opacity: redOpacity, background: "rgba(248,113,113,0.16)" }}
+                className="absolute top-1/3 left-1/4 w-[480px] h-[480px] rounded-full blur-[120px]"
+                style={{ opacity: redOpacity, background: "rgba(248,113,113,0.12)" }}
             />
             <motion.div
-                className="absolute top-1/3 right-1/4 w-[600px] h-[600px] rounded-full blur-[200px]"
-                style={{ opacity: orangeOpacity, background: "rgba(251,146,60,0.16)" }}
+                className="absolute top-1/3 right-1/4 w-[480px] h-[480px] rounded-full blur-[120px]"
+                style={{ opacity: orangeOpacity, background: "rgba(251,146,60,0.12)" }}
             />
             <motion.div
-                className="absolute top-1/3 left-1/3 w-[600px] h-[600px] rounded-full blur-[200px]"
-                style={{ opacity: greenOpacity, background: "rgba(57,255,20,0.14)" }}
+                className="absolute top-1/3 left-1/3 w-[480px] h-[480px] rounded-full blur-[120px]"
+                style={{ opacity: greenOpacity, background: "rgba(118,253,15,0.1)" }}
             />
         </div>
     );
@@ -402,12 +402,12 @@ export default function ProblemAgitation() {
     };
 
     return (
-        <section ref={containerRef} className="relative bg-neutral-950">
+        <section ref={containerRef} className="relative bg-[#08090c]">
             {mounted ? (
                 <>
-                    <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden border-y border-neutral-900">
-                        {/* Gradient Divider */}
-                        <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-brand-green/40 to-transparent" />
+                    <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden border-y border-[#202226]">
+                        {/* Hairline Divider */}
+                        <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-[#272a30] to-transparent" />
 
                         <DynamicBackground scrollYProgress={scrollYProgress} />
                         <MobileProgressBar scrollYProgress={scrollYProgress} />
