@@ -135,6 +135,8 @@ export const idDictionary: StudioDictionary = {
         headerTitle: "Harga Sesuai Ruang Lingkup",
         headerSubtitle: "Sistem otomasi yang dirancang mengikuti alat kerja, volume transaksi, dan proses tim Anda.",
         customPriceLabel: "Kustom",
+        startingLabel: "Mulai dari",
+        apiCostNote: "Biaya API & server terpisah",
         perProjectSuffix: "/proyek",
         selectButtonPrefix: "Pilih",
         ctaLabel: "Mulai Konsultasi",
@@ -143,7 +145,7 @@ export const idDictionary: StudioDictionary = {
         plans: [
             {
                 name: "Otomasi Bisnis Kustom",
-                price: "Kustom",
+                price: "Rp 4,9 juta",
                 description:
                     "Alur kerja khusus yang disesuaikan dengan aplikasi, volume pesan, dan kebutuhan operasional bisnis Anda.",
                 features: [
@@ -157,6 +159,32 @@ export const idDictionary: StudioDictionary = {
                 highlight: true,
                 badge: "Solusi Kustom",
                 isPromo: false,
+            },
+        ],
+    },
+    preview: {
+        badge: "Contoh Ilustrasi",
+        title: "Dari Chat ke Beres",
+        subtitle: "Begini gambaran singkat saat pesanan masuk ke WhatsApp Anda.",
+        caption: "Contoh ilustrasi · Tanpa perlu balas & rekap manual",
+        steps: [
+            {
+                id: "chat",
+                number: "1",
+                title: "Pelanggan Chat",
+                description: "Budi kirim pesan & bukti transfer Rp 250.000 di WhatsApp.",
+            },
+            {
+                id: "check",
+                number: "2",
+                title: "Dicek Otomatis",
+                description: "Sistem baca nominal dan pastikan pembayaran cocok & aman.",
+            },
+            {
+                id: "done",
+                number: "3",
+                title: "Beres Tercatat",
+                description: "Data masuk laporan, balasan & nota terkirim otomatis.",
             },
         ],
     },
@@ -194,7 +222,38 @@ export const idDictionary: StudioDictionary = {
         tagline: "Kami membangun sistem otomasi dan website bisnis untuk mengurangi kerja manual tim Anda.",
         quickLinksTitle: "Navigasi",
         contactTitle: "Kontak",
+        email: "hackbitstudio@gmail.com",
+        location: "Surabaya, Indonesia",
+        hours: "Senin-Sabtu, 09.00-20.00 WIB",
+        privacyLabel: "Kebijakan Privasi",
         copyright: "Hak cipta dilindungi.",
+    },
+    privacy: {
+        metaTitle: "Kebijakan Privasi - Hackbit Studio",
+        metaDescription: "Cara Hackbit Studio menangani data bisnis dan informasi kontak selama sesi konsultasi maupun implementasi sistem otomasi.",
+        backLabel: "Kembali ke Beranda",
+        title: "Kebijakan Privasi",
+        updatedLabel: "Diperbarui 31 Desember 2026",
+        intro: "Hackbit Studio menghormati kerahasiaan data bisnis dan kontak yang Anda kirim saat berkonsultasi atau memakai layanan otomasi kami.",
+        sections: [
+            {
+                heading: "1. Data yang Kami Terima",
+                body: "Saat Anda menghubungi kami melalui WhatsApp atau email, kami menerima informasi yang Anda bagikan secara sukarela seperti nama, nama usaha, nomor kontak, email, dan gambaran alur kerja yang ingin diotomasi. Website ini tidak menjual formulir pelacakan iklan.",
+            },
+            {
+                heading: "2. Penggunaan Informasi",
+                body: "Kami memakai informasi tersebut untuk membalas pertanyaan, memetakan ruang lingkup proyek, mengirim penawaran, dan menjalankan implementasi sistem sesuai kesepakatan tertulis bersama Anda.",
+            },
+            {
+                heading: "3. Keamanan & Penyimpanan",
+                body: "Pada proyek produksi, kredensial API disimpan di environment server terisolasi milik proyek, lalu lintas data dienkripsi melalui HTTPS, dan akses admin dibatasi per peran. Kami tidak menjual atau membagikan data bisnis klien kepada pihak ketiga di luar penyedia infrastruktur resmi yang disetujui dalam proyek.",
+            },
+            {
+                heading: "4. Hak Akses & Penghapusan Data",
+                body: "Anda dapat meminta perubahan atau penghapusan data kontak dan catatan diskusi Anda kapan saja dengan mengirim email ke hackbitstudio@gmail.com.",
+            },
+        ],
+        contactNote: "Pertanyaan seputar privasi dapat dikirim ke hackbitstudio@gmail.com (Surabaya, Indonesia · Senin-Sabtu, 09.00-20.00 WIB).",
     },
     meta: {
         title: "Hackbit Studio - Jasa Otomasi Bisnis Kustom",

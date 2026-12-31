@@ -93,10 +93,22 @@ export default function PricingCard({
                         </span>
                     )}
                     {price && (
-                        <div className="flex items-baseline gap-1">
-                            <span className="font-display text-3xl sm:text-4xl font-semibold text-[#f4f4f5] tracking-[-0.03em] tabular-nums">{price}</span>
+                        <div className="flex flex-col gap-1">
                             {!isCustomPrice && (
-                                <span className="text-[#a1a1aa] text-xs sm:text-sm">{dict.pricing.perProjectSuffix}</span>
+                                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a1a1aa]">
+                                    {dict.pricing.startingLabel}
+                                </span>
+                            )}
+                            <div className="flex items-baseline gap-1.5 flex-wrap">
+                                <span className="font-display text-3xl sm:text-4xl font-semibold text-[#f4f4f5] tracking-[-0.03em] tabular-nums">{price}</span>
+                                {!isCustomPrice && (
+                                    <span className="text-[#a1a1aa] text-xs sm:text-sm">{dict.pricing.perProjectSuffix}</span>
+                                )}
+                            </div>
+                            {!isCustomPrice && (
+                                <span className="text-xs text-[#a1a1aa] mt-0.5">
+                                    {dict.pricing.apiCostNote}
+                                </span>
                             )}
                         </div>
                     )}

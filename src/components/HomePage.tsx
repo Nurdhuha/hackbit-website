@@ -4,6 +4,7 @@ import Navbar from "@/components/sections/Navbar";
 import HeroStudio from "@/components/sections/HeroStudio";
 import ProblemAgitation from "@/components/sections/ProblemAgitation";
 import AutomationExplanation from "@/components/sections/AutomationExplanation";
+import SystemPreview from "@/components/sections/SystemPreview";
 import PricingTables from "@/components/sections/PricingTables";
 import FAQ from "@/components/sections/FAQ";
 import FooterStudio from "@/components/sections/FooterStudio";
@@ -31,6 +32,7 @@ export default function HomePage({ locale }: HomePageProps) {
                 <HeroStudio />
                 <ProblemAgitation />
                 <AutomationExplanation />
+                <SystemPreview />
                 <PricingTables />
                 <FAQ />
                 <FooterStudio />

@@ -33,6 +33,7 @@ export default function Navbar() {
     });
 
     const homeHref = locale === "en" ? "/en" : "/";
+    const resolveHref = (href: string) => (href.startsWith("#") ? `${homeHref}${href}` : href);
     const waHref = `https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`;
 
     return (
@@ -84,7 +85,7 @@ export default function Navbar() {
                         {dict.navbar.links.map((link) => (
                             <Link
                                 key={link.href}
-                                href={link.href}
+                                href={resolveHref(link.href)}
                                 className="relative py-2 text-sm font-medium text-neutral-400 hover:text-white transition-colors duration-150 group"
                             >
                                 <span>{link.label}</span>
@@ -133,7 +134,7 @@ export default function Navbar() {
                                 {dict.navbar.links.map((link) => (
                                     <Link
                                         key={link.href}
-                                        href={link.href}
+                                        href={resolveHref(link.href)}
                                         onClick={() => setMobileMenuOpen(false)}
                                         className="flex items-center min-h-[44px] px-4 py-2.5 text-neutral-300 hover:bg-neutral-800 hover:text-brand-green rounded-lg font-medium transition-colors"
                                     >

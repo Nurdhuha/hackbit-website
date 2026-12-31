@@ -89,6 +89,8 @@ export interface StudioDictionary {
         headerTitle: string;
         headerSubtitle: string;
         customPriceLabel: string;
+        startingLabel: string;
+        apiCostNote: string;
         perProjectSuffix: string;
         selectButtonPrefix: string;
         ctaLabel: string;
@@ -104,6 +106,18 @@ export interface StudioDictionary {
             isPromo: boolean;
         }[];
     };
+    preview: {
+        badge: string;
+        title: string;
+        subtitle: string;
+        caption: string;
+        steps: {
+            id: "chat" | "check" | "done";
+            number: string;
+            title: string;
+            description: string;
+        }[];
+    };
     faq: {
         headerTitle: string;
         headerSubtitle: string;
@@ -116,7 +130,24 @@ export interface StudioDictionary {
         tagline: string;
         quickLinksTitle: string;
         contactTitle: string;
+        email: string;
+        location: string;
+        hours: string;
+        privacyLabel: string;
         copyright: string;
+    };
+    privacy: {
+        metaTitle: string;
+        metaDescription: string;
+        backLabel: string;
+        title: string;
+        updatedLabel: string;
+        intro: string;
+        sections: {
+            heading: string;
+            body: string;
+        }[];
+        contactNote: string;
     };
     meta: {
         title: string;

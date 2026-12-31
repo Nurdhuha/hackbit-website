@@ -135,6 +135,8 @@ export const enDictionary: StudioDictionary = {
         headerTitle: "Pricing Built Around Your Scope",
         headerSubtitle: "Custom workflows sized to your tools, transaction volume, and team process.",
         customPriceLabel: "Custom",
+        startingLabel: "Starting from",
+        apiCostNote: "API & hosting billed separately",
         perProjectSuffix: "/project",
         selectButtonPrefix: "Select",
         ctaLabel: "Start Consultation",
@@ -143,7 +145,7 @@ export const enDictionary: StudioDictionary = {
         plans: [
             {
                 name: "Custom Business Automation",
-                price: "Custom",
+                price: "$300",
                 description:
                     "Custom workflows designed for your tools, transaction volume, and team process.",
                 features: [
@@ -157,6 +159,32 @@ export const enDictionary: StudioDictionary = {
                 highlight: true,
                 badge: "Custom Scope",
                 isPromo: false,
+            },
+        ],
+    },
+    preview: {
+        badge: "Live Example",
+        title: "From Chat to Done",
+        subtitle: "A quick look at what happens when an order hits your WhatsApp.",
+        caption: "Illustrative example · No manual replies or spreadsheets",
+        steps: [
+            {
+                id: "chat",
+                number: "1",
+                title: "Customer Chats",
+                description: "A buyer sends an order and $25 transfer proof on WhatsApp.",
+            },
+            {
+                id: "check",
+                number: "2",
+                title: "Checked Automatically",
+                description: "The system reads the amount and confirms the payment matches.",
+            },
+            {
+                id: "done",
+                number: "3",
+                title: "Logged & Sent",
+                description: "Your report updates, and the reply and receipt go out automatically.",
             },
         ],
     },
@@ -194,7 +222,38 @@ export const enDictionary: StudioDictionary = {
         tagline: "We build automation systems and business websites that cut manual work for your team.",
         quickLinksTitle: "Navigation",
         contactTitle: "Contact",
+        email: "hackbitstudio@gmail.com",
+        location: "Surabaya, Indonesia",
+        hours: "Mon-Sat, 09:00-20:00 WIB",
+        privacyLabel: "Privacy Policy",
         copyright: "All rights reserved.",
+    },
+    privacy: {
+        metaTitle: "Privacy Policy - Hackbit Studio",
+        metaDescription: "How Hackbit Studio handles business details and contact information during consultations and automation builds.",
+        backLabel: "Back to Home",
+        title: "Privacy Policy",
+        updatedLabel: "Updated December 31, 2026",
+        intro: "Hackbit Studio protects the business details and contact information you share when consulting with us or using our automation systems.",
+        sections: [
+            {
+                heading: "1. Information We Receive",
+                body: "When you reach out via WhatsApp or email, we receive only the details you choose to share such as your name, company name, phone number, email address, and workflow requirements.",
+            },
+            {
+                heading: "2. How We Use Information",
+                body: "We use these details to respond to inquiries, scope workflows, issue fixed quotes, and deliver automation builds agreed in writing.",
+            },
+            {
+                heading: "3. Security & Storage",
+                body: "Production builds store API credentials in isolated server environments, encrypt traffic over HTTPS, and apply role-based access controls. We never sell client data or share it outside approved infrastructure providers.",
+            },
+            {
+                heading: "4. Access & Deletion Requests",
+                body: "You can request edits or deletion of your contact records and consultation notes at any time by emailing hackbitstudio@gmail.com.",
+            },
+        ],
+        contactNote: "Send privacy inquiries to hackbitstudio@gmail.com (Surabaya, Indonesia · Mon-Sat, 09:00-20:00 WIB).",
     },
     meta: {
         title: "Hackbit Studio - Custom Business Automation & AI Workflows",
