@@ -24,8 +24,9 @@ export const idDictionary: StudioDictionary = {
         closeMenuLabel: "Tutup menu navigasi",
     },
     hero: {
+        eyebrow: "Otomasi Bisnis",
         headline: "Pangkas Kerja Manual. Biar Sistem Jalan 24/7.",
-        highlightWords: ["Manual.", "24/7."],
+        highlightWords: ["24/7."],
         subheadline:
             "Salin data antar aplikasi, balas chat yang sama, sampai rekap laporan harian bisa berjalan otomatis. Kami menyambungkan WhatsApp, Google Sheets, dan aplikasi kerja tim Anda.",
     },

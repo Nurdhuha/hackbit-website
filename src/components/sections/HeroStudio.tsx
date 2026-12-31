@@ -55,8 +55,8 @@ export default function HeroStudio() {
         visible: {
             opacity: 1,
             transition: {
-                staggerChildren: 0.065,
-                delayChildren: 0.08,
+                staggerChildren: 0.055,
+                delayChildren: 0.1,
             },
         },
     };
@@ -79,7 +79,7 @@ export default function HeroStudio() {
     return (
         <section
             ref={heroRef}
-            className="relative min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent"
+            className="relative min-h-svh flex items-start lg:items-center justify-center pt-20 pb-8 sm:pt-24 sm:pb-12 lg:py-0 bg-transparent"
             style={{ perspective: "1200px" }}
         >
             {/* Soft luxury radial halo (fully feathered inside box to avoid hard edges) */}
@@ -92,9 +92,9 @@ export default function HeroStudio() {
                 }}
             />
 
-            <Container className="relative z-20">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-center">
-                    {/* Text Content with Dramatic Scroll Peel */}
+            <Container className="relative z-20 w-full">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-12 items-center">
+                    {/* Text Content with Awwwards Display Typography & Dramatic Scroll Peel */}
                     <motion.div
                         style={{
                             y: copyY,
@@ -104,10 +104,20 @@ export default function HeroStudio() {
                             pointerEvents: copyPointerEvents,
                             transformStyle: "preserve-3d",
                         }}
-                        className="relative z-20 lg:col-span-5 min-w-0 text-center lg:text-left"
+                        className="relative z-20 lg:col-span-6 min-w-0 text-left"
                     >
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                            className="inline-flex items-center gap-2 mb-4 sm:mb-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#a1a1aa]"
+                        >
+                            <span className="w-1.5 h-1.5 rounded-full bg-brand-green shrink-0" />
+                            <span>{dict.hero.eyebrow}</span>
+                        </motion.div>
+
                         <motion.h1
-                            className="font-display text-[2.05rem] sm:text-5xl lg:text-[3.25rem] xl:text-[3.8rem] font-semibold tracking-[-0.03em] text-[#f4f4f5] mb-3.5 sm:mb-6 leading-[1.06] sm:leading-[1.04] text-balance"
+                            className="font-display text-[clamp(2.2rem,9vw,2.85rem)] sm:text-[3.35rem] lg:text-[3.6rem] xl:text-[4.25rem] font-semibold tracking-[-0.04em] text-[#f4f4f5] mb-4 sm:mb-6 leading-[0.99] sm:leading-[0.98] xl:leading-[1.0] text-balance tabular-nums"
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
@@ -120,7 +130,7 @@ export default function HeroStudio() {
                                 });
                                 return (
                                     <span key={i}>
-                                        <span className="inline-block overflow-hidden align-bottom pb-1">
+                                        <span className="inline-block overflow-hidden align-bottom pb-[0.06em]">
                                             <motion.span
                                                 variants={wordVariants}
                                                 className={`inline-block ${isHighlighted ? "text-brand-green" : ""}`}
@@ -137,8 +147,8 @@ export default function HeroStudio() {
                         <motion.p
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-sm sm:text-lg text-[#b0b0ba] mb-5 sm:mb-8 max-w-[52ch] mx-auto lg:mx-0 leading-[1.6] sm:leading-[1.65]"
+                            transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                            className="text-[0.9375rem] sm:text-[1.0625rem] text-[#b0b0ba] mb-5 sm:mb-8 max-w-[46ch] leading-[1.6] tracking-[-0.005em]"
                         >
                             {dict.hero.subheadline}
                         </motion.p>
@@ -146,28 +156,28 @@ export default function HeroStudio() {
                         <motion.div
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                            className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-4"
+                            transition={{ duration: 0.5, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-2.5 sm:gap-3.5"
                         >
                             <Button
                                 href={`https://wa.me/${dict.global.whatsappNumber}?text=${encodeURIComponent(dict.global.whatsappMessage)}`}
                                 variant="primary"
-                                className="w-full max-w-xs sm:max-w-none sm:w-auto bg-brand-green! text-black! hover:bg-brand-green/90! font-bold border-none active:scale-[0.98]"
+                                className="w-full sm:w-auto bg-brand-green! text-black! hover:bg-brand-green/90! font-bold border-none active:scale-[0.98]"
                             >
                                 {dict.global.ctas.consultation}
                             </Button>
                             <Button
                                 href="#automation"
                                 variant="outline"
-                                className="w-full max-w-xs sm:max-w-none sm:w-auto border-[#272a30] text-[#f4f4f5] hover:border-brand-green/60 hover:text-brand-green active:scale-[0.98]"
+                                className="w-full sm:w-auto border-[#272a30] text-[#f4f4f5] hover:border-brand-green/60 hover:text-brand-green active:scale-[0.98]"
                             >
                                 {dict.global.ctas.howItWorks}
                             </Button>
                         </motion.div>
                     </motion.div>
 
-                    {/* Spacer + Fixed Full-Viewport Unbounded 3D Ribbon */}
-                    <div className="lg:col-span-7 min-w-0 w-full">
+                    {/* Spacer + Fixed Full-Viewport Unbounded 3D Filter */}
+                    <div className="lg:col-span-6 min-w-0 w-full">
                         <HeroMockup scrollRef={scrollRef} scrollProgress={smoothScroll} />
                     </div>
                 </div>

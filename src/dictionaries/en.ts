@@ -24,8 +24,9 @@ export const enDictionary: StudioDictionary = {
         closeMenuLabel: "Close navigation menu",
     },
     hero: {
+        eyebrow: "Business Automation",
         headline: "Cut Repetitive Manual Work. Run Operations 24/7.",
-        highlightWords: ["Manual", "Work.", "24/7."],
+        highlightWords: ["24/7."],
         subheadline:
             "Stop wasting staff hours copying data, answering routine messages, and building manual reports. We automate workflows across WhatsApp, Google Sheets, and your internal tools.",
     },

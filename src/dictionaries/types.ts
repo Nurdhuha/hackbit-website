@@ -18,6 +18,7 @@ export interface StudioDictionary {
         closeMenuLabel: string;
     };
     hero: {
+        eyebrow: string;
         headline: string;
         highlightWords: string[];
         subheadline: string;

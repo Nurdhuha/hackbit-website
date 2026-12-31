@@ -27,39 +27,57 @@ const RING_BOUND_RADIUS = TICK_OUTER * MAX_RING_BREATH;
 const BOUND_PADDING = 0.08;
 const FOV_DEG = 36;
 
-function applyStrandVertexColors(
-    geo: THREE.BufferGeometry,
-    inputColor: THREE.Color,
-    outputColor: THREE.Color
-) {
-    const pos = geo.attributes.position;
-    const colors = new Float32Array(pos.count * 3);
-    const temp = new THREE.Color();
-
-    for (let i = 0; i < pos.count; i++) {
-        const y = pos.getY(i);
-        // Smooth transition from neutral input (+Y) to brand-green output (-Y) across the aperture ring
-        const v = THREE.MathUtils.clamp((0.65 - y) / 1.15, 0, 1);
-        const mix = THREE.MathUtils.smoothstep(v, 0, 1);
-        temp.copy(inputColor).lerp(outputColor, mix);
-        colors[i * 3] = temp.r;
-        colors[i * 3 + 1] = temp.g;
-        colors[i * 3 + 2] = temp.b;
+const STRAND_VERTEX = /* glsl */ `
+    varying float vLocalY;
+    void main() {
+        vLocalY = position.y;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
+`;
 
-    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-}
+const STRAND_FRAGMENT = /* glsl */ `
+    uniform float uInputGlow;
+    uniform float uOutputSweep;
+    uniform float uBaseAlpha;
+    uniform float uLitAlpha;
+    uniform vec3 uDormantColor;
+    uniform vec3 uInputColor;
+    uniform vec3 uOutputColor;
+    varying float vLocalY;
+
+    void main() {
+        // +Y is input (Card 01), -Y is output (Card 03)
+        float isOutput = smoothstep(0.55, -0.35, vLocalY);
+        float isInput = 1.0 - isOutput;
+
+        // Progressive green sweep traveling from aperture center (y = 0.35) toward Card 03 (y = -4.1)
+        float sweepFrontY = mix(0.35, -4.1, uOutputSweep);
+        float waveReached = smoothstep(sweepFrontY - 0.55, sweepFrontY + 0.65, vLocalY) * step(0.005, uOutputSweep);
+        float outputLit = isOutput * waveReached * smoothstep(0.0, 0.22, uOutputSweep);
+
+        // Soft glowing front edge while the green wave sweeps down the strands
+        float frontBand = exp(-pow((vLocalY - sweepFrontY) / 0.42, 2.0)) * sin(uOutputSweep * 3.14159265) * isOutput;
+
+        vec3 inputCol = mix(uDormantColor, uInputColor, uInputGlow);
+        vec3 outputCol = mix(uDormantColor, uOutputColor, outputLit);
+        vec3 col = mix(inputCol, outputCol, isOutput);
+        col = mix(col, vec3(0.85, 1.0, 0.73), clamp(frontBand * 0.65, 0.0, 1.0));
+
+        float litAmount = isInput * uInputGlow + isOutput * outputLit;
+        float alpha = mix(uBaseAlpha, uLitAlpha, clamp(litAmount, 0.0, 1.0)) + frontBand * 0.16;
+
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+    }
+`;
 
 function computeCameraAngles(orientation: EngineOrientation, progress: number) {
     if (orientation === "horizontal") {
-        // 3/4 oblique view so the upright YZ aperture ring reads clearly as a 3D ellipse
         return {
             azimuth: -0.48 + progress * 0.14,
             elevation: 0.18 + progress * 0.06,
         };
     }
 
-    // Elevated slight sway for the flat XZ aperture ring in vertical mobile/tablet layout
     return {
         azimuth: -0.14 + progress * 0.28,
         elevation: 0.36 + progress * 0.04,
@@ -76,11 +94,6 @@ function cameraOffsetFromAngles(azimuth: number, elevation: number, radius: numb
     return out;
 }
 
-/**
- * Fits camera distance strictly to the central aperture rings, orbiting ticks,
- * and chaotic inner belly while allowing strand tails to span edge-to-edge across
- * Card 01 -> Card 02 -> Card 03 with zero gap and zero aperture clipping.
- */
 function computeSafeDistance(
     aspect: number,
     orientation: EngineOrientation,
@@ -94,7 +107,6 @@ function computeSafeDistance(
     const sinZ = Math.sin(rotZ);
     const yShift = orientation === "horizontal" ? -0.22 : 0;
 
-    // Reserve breathing room for the top 02 header row on desktop
     const fillX = orientation === "horizontal" ? 0.78 : 0.8;
     const fillY = orientation === "horizontal" ? 0.62 : 0.82;
 
@@ -133,8 +145,10 @@ function computeSafeDistance(
 }
 
 /**
- * Scroll-synced 3D Signal Aperture Reticle whose strands bridge seamlessly from
- * Card 01 (Data Masuk) through the central #76fd0f reticle into Card 03 (Hasil Otomatis).
+ * Scroll-synced 3D Signal Aperture Reticle.
+ * Starts as a dormant dark monochrome silhouette (#2e3239-#3f444d) and gradually
+ * illuminates in sequence (01 input -> 02 aperture ring -> 03 green output sweep
+ * and calm traveling pulses) as the user scrolls down through Cara Kerja Otomasi.
  */
 export default function EngineCore3D({
     progressRef,
@@ -182,15 +196,21 @@ export default function EngineCore3D({
         renderer.domElement.style.display = "block";
         container.appendChild(renderer.domElement);
 
-        // Canonical vertical assembly: +Y is input (01), -Y is output (03).
-        // Rotating +PI/2 around Z maps +Y -> -X (left / Card 01) and -Y -> +X (right / Card 03).
         const assembly = new THREE.Group();
         scene.add(assembly);
 
+        // Color palette for dormant -> ignited transitions
+        const dormantRingColor = new THREE.Color(0x30353d);
+        const dormantOuterColor = new THREE.Color(0x2c3037);
+        const dormantPinColor = new THREE.Color(0x40454f);
+        const litOuterColor = new THREE.Color(0x686d78);
+        const litGreenColor = new THREE.Color(0x76fd0f);
+        const litInnerColor = new THREE.Color(0xd9ffba);
+
         const outerRingMat = new THREE.MeshBasicMaterial({
-            color: 0x52525b,
+            color: dormantOuterColor.clone(),
             transparent: true,
-            opacity: 0.72,
+            opacity: 0.36,
         });
         const outerRing = new THREE.Mesh(
             new THREE.TorusGeometry(OUTER_RING_RADIUS, 0.011, 10, 96),
@@ -200,9 +220,9 @@ export default function EngineCore3D({
         assembly.add(outerRing);
 
         const accentRingMat = new THREE.MeshBasicMaterial({
-            color: 0x76fd0f,
+            color: dormantRingColor.clone(),
             transparent: true,
-            opacity: 0.68,
+            opacity: 0.28,
         });
         const accentRing = new THREE.Mesh(
             new THREE.TorusGeometry(ACCENT_RING_RADIUS, 0.014, 10, 96),
@@ -212,9 +232,9 @@ export default function EngineCore3D({
         assembly.add(accentRing);
 
         const innerRingMat = new THREE.MeshBasicMaterial({
-            color: 0xd9ffba,
+            color: dormantOuterColor.clone(),
             transparent: true,
-            opacity: 0.38,
+            opacity: 0.2,
         });
         const innerRing = new THREE.Mesh(
             new THREE.TorusGeometry(INNER_RING_RADIUS, 0.009, 8, 72),
@@ -223,7 +243,6 @@ export default function EngineCore3D({
         innerRing.rotation.x = Math.PI / 2;
         assembly.add(innerRing);
 
-        // Minimal Swiss crosshair reticle ticks orbiting around flow axis
         const tickPts = [
             new THREE.Vector3(-TICK_OUTER, 0, 0), new THREE.Vector3(-TICK_INNER, 0, 0),
             new THREE.Vector3(TICK_INNER, 0, 0), new THREE.Vector3(TICK_OUTER, 0, 0),
@@ -231,9 +250,9 @@ export default function EngineCore3D({
             new THREE.Vector3(0, 0, TICK_INNER), new THREE.Vector3(0, 0, TICK_OUTER),
         ];
         const ticksMat = new THREE.LineBasicMaterial({
-            color: 0x76fd0f,
+            color: dormantRingColor.clone(),
             transparent: true,
-            opacity: 0.72,
+            opacity: 0.24,
         });
         const ticks = new THREE.LineSegments(
             new THREE.BufferGeometry().setFromPoints(tickPts),
@@ -241,7 +260,6 @@ export default function EngineCore3D({
         );
         assembly.add(ticks);
 
-        // Aperture ring sample points strictly bounded inside viewport
         const aperturePoints: THREE.Vector3[] = [];
         for (let k = 0; k < 24; k++) {
             const angle = (k / 24) * Math.PI * 2;
@@ -254,8 +272,8 @@ export default function EngineCore3D({
             );
         }
 
-        // Extended fiber strands bridging directly from Card 01 edge to Card 03 edge
         const strandCurves: THREE.CatmullRomCurve3[] = [];
+        const strandMats: THREE.ShaderMaterial[] = [];
         const pulseItems: {
             mesh: THREE.Mesh;
             material: THREE.MeshBasicMaterial;
@@ -265,7 +283,9 @@ export default function EngineCore3D({
             isHero: boolean;
         }[] = [];
 
-        const inputLineColor = new THREE.Color(0x71717a);
+        const dormantStrandColor = new THREE.Color(0x2e3239);
+        const heroInputColor = new THREE.Color(0xa1a1aa);
+        const minorInputColor = new THREE.Color(0x71717a);
         const heroOutputColor = new THREE.Color(0x76fd0f);
         const minorOutputColor = new THREE.Color(0x4d9e10);
 
@@ -284,7 +304,6 @@ export default function EngineCore3D({
                 const f = s / CURVE_SEGMENTS;
                 const y = HALF_EXTENT - f * (HALF_EXTENT * 2);
 
-                // Transition from continuous chaotic wave (y > 0.45) to razor-straight parallel lanes (y < -0.25)
                 const order = THREE.MathUtils.smoothstep(
                     THREE.MathUtils.clamp((1.15 - y) / 1.45, 0, 1),
                     0,
@@ -299,61 +318,67 @@ export default function EngineCore3D({
                 const laneX = norm * 0.76;
                 const laneZ = Math.sin(i * 0.7) * 0.05;
 
-                const pt = new THREE.Vector3(
-                    THREE.MathUtils.lerp(chaosWaveX, laneX, order),
-                    y,
-                    THREE.MathUtils.lerp(chaosWaveZ, laneZ, order)
+                pts.push(
+                    new THREE.Vector3(
+                        THREE.MathUtils.lerp(chaosWaveX, laneX, order),
+                        y,
+                        THREE.MathUtils.lerp(chaosWaveZ, laneZ, order)
+                    )
                 );
-                pts.push(pt);
             }
 
             const curve = new THREE.CatmullRomCurve3(pts);
             strandCurves.push(curve);
 
+            const mat = new THREE.ShaderMaterial({
+                vertexShader: STRAND_VERTEX,
+                fragmentShader: STRAND_FRAGMENT,
+                transparent: true,
+                depthWrite: false,
+                uniforms: {
+                    uInputGlow: { value: 0 },
+                    uOutputSweep: { value: 0 },
+                    uBaseAlpha: { value: isHero ? 0.36 : 0.2 },
+                    uLitAlpha: { value: isHero ? 0.92 : 0.48 },
+                    uDormantColor: { value: dormantStrandColor.clone() },
+                    uInputColor: { value: (isHero ? heroInputColor : minorInputColor).clone() },
+                    uOutputColor: { value: (isHero ? heroOutputColor : minorOutputColor).clone() },
+                },
+            });
+            strandMats.push(mat);
+
             if (isHero) {
                 const tubeGeo = new THREE.TubeGeometry(curve, 96, 0.015, 6, false);
-                applyStrandVertexColors(tubeGeo, inputLineColor, heroOutputColor);
-                const tubeMat = new THREE.MeshBasicMaterial({
-                    vertexColors: true,
-                    transparent: true,
-                    opacity: 0.92,
-                });
-                assembly.add(new THREE.Mesh(tubeGeo, tubeMat));
+                assembly.add(new THREE.Mesh(tubeGeo, mat));
             } else {
                 const lineGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(104));
-                applyStrandVertexColors(lineGeo, inputLineColor, minorOutputColor);
-                const lineMat = new THREE.LineBasicMaterial({
-                    vertexColors: true,
-                    transparent: true,
-                    opacity: 0.46,
-                });
-                assembly.add(new THREE.Line(lineGeo, lineMat));
+                assembly.add(new THREE.Line(lineGeo, mat));
             }
 
-            // Traveling pulses locked to each strand's own curve
             if (isHero || i % 2 === 0) {
-                const mat = new THREE.MeshBasicMaterial({
-                    color: isHero ? pulseOutputHeroColor : pulseOutputMinorColor,
+                const pMat = new THREE.MeshBasicMaterial({
+                    color: (isHero ? pulseOutputHeroColor : pulseOutputMinorColor).clone(),
+                    transparent: true,
+                    opacity: 0,
                 });
-                const mesh = new THREE.Mesh(isHero ? pulseHeroGeo : pulseMinorGeo, mat);
+                const mesh = new THREE.Mesh(isHero ? pulseHeroGeo : pulseMinorGeo, pMat);
+                mesh.visible = false;
                 assembly.add(mesh);
                 pulseItems.push({
                     mesh,
-                    material: mat,
+                    material: pMat,
                     strandIndex: i,
-                    speed: 0.24 + (i % 3) * 0.065,
+                    speed: 0.14 + (i % 3) * 0.035,
                     offset: (i * 0.21) % 1,
                     isHero,
                 });
             }
         }
 
-        // Center aperture core pin
-        const pinMat = new THREE.MeshBasicMaterial({ color: 0x76fd0f });
+        const pinMat = new THREE.MeshBasicMaterial({ color: dormantPinColor.clone() });
         const pin = new THREE.Mesh(new THREE.SphereGeometry(0.066, 16, 16), pinMat);
         assembly.add(pin);
 
-        // Camera framing state (recomputed only on resize / orientation change)
         let safeDistance = computeSafeDistance(
             initWidth / initHeight,
             orientationRef.current,
@@ -402,29 +427,56 @@ export default function EngineCore3D({
 
             const p = Math.max(0, Math.min(1, progressRef.current ?? 0));
             const orient = orientationRef.current;
-            t += dt * (0.7 + p * 0.85);
 
-            // Fixed safe distance + subtle 3/4 scroll sway (no zoom, no aperture clipping)
+            // Sequential relaxed ignition: 01 input -> 02 aperture -> 03 green sweep & calm pulses
+            const inputGlow = THREE.MathUtils.smoothstep(p, 0.04, 0.28);
+            const coreGlow = THREE.MathUtils.smoothstep(p, 0.22, 0.58);
+            const outputSweep = THREE.MathUtils.smoothstep(p, 0.46, 0.88);
+            const pulseGlow = THREE.MathUtils.smoothstep(p, 0.58, 0.92);
+
+            // Calm relaxed rotation & pulse tempo
+            t += dt * (0.38 + coreGlow * 0.28);
+
             const { azimuth, elevation } = computeCameraAngles(orient, p);
             cameraOffsetFromAngles(azimuth, elevation, safeDistance, camPosTemp);
             camera.position.copy(camPosTemp);
             camera.lookAt(0, 0, 0);
 
-            const breath = 1 + Math.sin(t * 2.0) * 0.025;
-            accentRing.scale.setScalar(0.98 + p * 0.04 * breath);
-            outerRing.scale.setScalar(1 + Math.sin(t * 1.4) * 0.015);
-            accentRingMat.opacity = 0.54 + p * 0.42;
-            innerRingMat.opacity = 0.3 + p * 0.32;
-            ticksMat.opacity = 0.58 + p * 0.36;
-            ticks.rotation.y = -t * 0.22;
-            pin.scale.setScalar(0.92 + p * 0.16 + Math.sin(t * 2.8) * 0.04);
+            const breath = 1 + Math.sin(t * 1.45) * 0.02 * coreGlow;
+            outerRingMat.color.copy(dormantOuterColor).lerp(litOuterColor, coreGlow);
+            outerRingMat.opacity = 0.36 + coreGlow * 0.38;
+            outerRing.scale.setScalar(1 + Math.sin(t * 1.05) * 0.012);
 
+            accentRingMat.color.copy(dormantRingColor).lerp(litGreenColor, coreGlow);
+            accentRingMat.opacity = 0.28 + coreGlow * 0.66;
+            accentRing.scale.setScalar(0.98 + coreGlow * 0.04 * breath);
+
+            innerRingMat.color.copy(dormantOuterColor).lerp(litInnerColor, coreGlow);
+            innerRingMat.opacity = 0.2 + coreGlow * 0.4;
+
+            ticksMat.color.copy(dormantRingColor).lerp(litGreenColor, coreGlow);
+            ticksMat.opacity = 0.24 + coreGlow * 0.66;
+            ticks.rotation.y = -t * 0.12;
+
+            pinMat.color.copy(dormantPinColor).lerp(litGreenColor, coreGlow);
+            pin.scale.setScalar(0.86 + coreGlow * 0.22 + Math.sin(t * 2.1) * 0.03 * coreGlow);
+
+            for (let i = 0; i < strandMats.length; i++) {
+                strandMats[i].uniforms.uInputGlow.value = inputGlow;
+                strandMats[i].uniforms.uOutputSweep.value = outputSweep;
+            }
+
+            const pulsesVisible = pulseGlow > 0.01;
             for (let i = 0; i < pulseItems.length; i++) {
                 const item = pulseItems[i];
+                item.mesh.visible = pulsesVisible;
+                if (!pulsesVisible) continue;
+
                 const raw = (t * item.speed + item.offset) % 1;
                 const u = THREE.MathUtils.lerp(pulseStartU, pulseEndU, raw);
-                const pos = strandCurves[item.strandIndex].getPointAt(u);
-                item.mesh.position.copy(pos);
+                item.mesh.position.copy(strandCurves[item.strandIndex].getPointAt(u));
+                item.mesh.scale.setScalar(0.55 + pulseGlow * 0.45);
+                item.material.opacity = pulseGlow;
 
                 const passed = THREE.MathUtils.smoothstep(raw, 0.44, 0.58);
                 pulseTempColor

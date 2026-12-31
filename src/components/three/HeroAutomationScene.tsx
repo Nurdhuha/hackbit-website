@@ -98,12 +98,12 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
                 };
             }
             return {
-                baseZ: 13.6,
+                baseZ: 14.2,
                 baseX: 0,
-                baseY: -2.2,
-                baseScale: 0.64,
-                zoomZ: 5.1,
-                zoomScaleAdd: 1.0,
+                baseY: -3.05,
+                baseScale: 0.5,
+                zoomZ: 5.4,
+                zoomScaleAdd: 0.92,
             };
         };
 
@@ -346,6 +346,9 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
         let isPageVisible = !document.hidden;
         let lastTime = performance.now();
         let elapsed = 0;
+        let prevScrollP = 0;
+        let spinMomentum = 0;
+        let ringSpinAngle = 0;
 
         const renderFrame = (now: number) => {
             const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
@@ -353,6 +356,11 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
             elapsed += dt;
 
             const scrollP = Math.max(0, Math.min(1, scrollRef?.current ?? 0));
+            const rawDelta = Math.abs(scrollP - prevScrollP);
+            prevScrollP = scrollP;
+            const instantVel = dt > 0 ? Math.min(rawDelta / dt, 4.5) : 0;
+            spinMomentum = THREE.MathUtils.lerp(spinMomentum, instantVel, 0.16);
+            ringSpinAngle += dt * (0.18 + spinMomentum * 4.2);
 
             pointerSmooth.x += (pointerTarget.x - pointerSmooth.x) * 0.055;
             pointerSmooth.y += (pointerTarget.y - pointerSmooth.y) * 0.055;
@@ -369,7 +377,7 @@ export default function HeroAutomationScene({ scrollRef, onContextLost }: HeroAu
             world.rotation.y = -0.24 + elapsed * 0.08 + pointerSmooth.x * 0.28 + scrollP * 0.55;
             world.rotation.x = 0.16 + pointerSmooth.y * 0.16 + scrollP * 0.22;
 
-            reticleGroup.rotation.y = -elapsed * 0.16 - scrollP * 0.85;
+            reticleGroup.rotation.y = -ringSpinAngle - scrollP * 2.2;
             mainRingMat.opacity = 0.65 + scrollP * 0.3 + Math.sin(elapsed * 2.2) * 0.08;
             mainRing.scale.setScalar(1 + Math.sin(elapsed * 1.8) * 0.015 + scrollP * 0.12);
             discMat.opacity = 0.035 + scrollP * 0.05;

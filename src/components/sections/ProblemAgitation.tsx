@@ -437,7 +437,7 @@ export default function ProblemAgitation() {
     };
 
     return (
-        <section ref={containerRef} className="relative z-10 bg-transparent">
+        <section ref={containerRef} data-hide-navbar="true" className="relative z-10 bg-transparent">
             {mounted ? (
                 <>
                     <div className="sticky top-0 h-screen w-full flex items-center overflow-hidden border-b border-[#202226]">

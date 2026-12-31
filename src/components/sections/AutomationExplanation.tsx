@@ -90,31 +90,39 @@ export default function AutomationExplanation() {
         offset: ["start start", "end end"],
     });
 
+    // Relaxed cinematic spring for calm scroll illumination
     const smoothProgress = useSpring(scrollYProgress, {
-        stiffness: 115,
-        damping: 26,
-        restDelta: 0.001,
+        stiffness: 65,
+        damping: 24,
+        restDelta: 0.0005,
     });
 
     useMotionValueEvent(smoothProgress, "change", (latest) => {
         progressRef.current = latest;
     });
 
-    const headerClip = useTransform(smoothProgress, [0, 0.16], ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"]);
-    const headerY = useTransform(smoothProgress, [0, 0.16], [32, 0]);
+    const headerClip = useTransform(smoothProgress, [0, 0.18], ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"]);
+    const headerY = useTransform(smoothProgress, [0, 0.18], [24, 0]);
 
-    const inputOpacity = useTransform(smoothProgress, [0.02, 0.24], [0.45, 1]);
-    const inputX = useTransform(smoothProgress, [0.02, 0.3], isDesktop ? [-44, 0] : [0, 0]);
+    const inputOpacity = useTransform(smoothProgress, [0.02, 0.26], [0.48, 1]);
+    const inputX = useTransform(smoothProgress, [0.02, 0.3], isDesktop ? [-28, 0] : [0, 0]);
 
-    const engineOpacity = useTransform(smoothProgress, [0.1, 0.36], [0.7, 1]);
+    const engineOpacity = useTransform(smoothProgress, [0, 0.22], [0.85, 1]);
 
-    const outputOpacity = useTransform(smoothProgress, [0.44, 0.7], [0.4, 1]);
-    const outputX = useTransform(smoothProgress, [0.44, 0.76], isDesktop ? [44, 0] : [0, 0]);
+    // Sequential label & icon illumination synced to EngineCore3D ignition stages
+    const stage2Color = useTransform(smoothProgress, [0.24, 0.58], ["#52525b", "#76fd0f"]);
+    const stage2SubColor = useTransform(smoothProgress, [0.24, 0.58], ["#52525b", "rgba(118, 253, 15, 0.85)"]);
+
+    const outputOpacity = useTransform(smoothProgress, [0.48, 0.86], [0.45, 1]);
+    const outputX = useTransform(smoothProgress, [0.48, 0.86], isDesktop ? [28, 0] : [0, 0]);
+    const stage3Color = useTransform(smoothProgress, [0.54, 0.88], ["#52525b", "#76fd0f"]);
+    const stage3SubColor = useTransform(smoothProgress, [0.54, 0.88], ["#52525b", "rgba(118, 253, 15, 0.8)"]);
+    const stage3IconColor = useTransform(smoothProgress, [0.54, 0.88], ["#71717a", "#76fd0f"]);
 
     const orientation = isDesktop ? "horizontal" : "vertical";
 
     return (
-        <section id="automation" ref={containerRef} className="relative z-10 bg-transparent scroll-mt-16">
+        <section id="automation" ref={containerRef} data-hide-navbar="true" className="relative z-10 bg-transparent scroll-mt-16">
             {mounted ? (
                 <>
                     <div className="sticky top-0 min-h-dvh w-full flex flex-col justify-center overflow-hidden border-t border-[#1c1f24] py-14 lg:py-0">
@@ -195,14 +203,20 @@ export default function AutomationExplanation() {
                                             )}
                                         </motion.div>
 
-                                        {/* Header aligned directly with Card 01 & Card 03 editorial baseline */}
+                                        {/* Header illuminates sequentially from dormant slate to brand-green */}
                                         <div className="pointer-events-none absolute top-3.5 left-0 right-0 sm:top-4 lg:top-10 lg:px-8 flex flex-col items-start gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 z-10">
-                                            <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-brand-green tabular-nums">
+                                            <motion.span
+                                                style={{ color: stage2Color }}
+                                                className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] tabular-nums"
+                                            >
                                                 02
-                                            </span>
-                                            <span className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] leading-tight text-brand-green/85 max-w-[84px] sm:max-w-none">
+                                            </motion.span>
+                                            <motion.span
+                                                style={{ color: stage2SubColor }}
+                                                className="font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.18em] leading-tight max-w-[84px] sm:max-w-none"
+                                            >
                                                 {dict.automation.stage2Title}
-                                            </span>
+                                            </motion.span>
                                         </div>
                                     </div>
 
@@ -213,12 +227,18 @@ export default function AutomationExplanation() {
                                     >
                                         <div>
                                             <div className="flex items-baseline justify-between gap-3 mb-3 sm:mb-4">
-                                                <span className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-brand-green tabular-nums">
+                                                <motion.span
+                                                    style={{ color: stage3Color }}
+                                                    className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.03em] tabular-nums"
+                                                >
                                                     03
-                                                </span>
-                                                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand-green/80">
+                                                </motion.span>
+                                                <motion.span
+                                                    style={{ color: stage3SubColor }}
+                                                    className="font-mono text-[10px] uppercase tracking-[0.18em]"
+                                                >
                                                     {dict.automation.stage3Title}
-                                                </span>
+                                                </motion.span>
                                             </div>
 
                                             <ul className="divide-y divide-[#1a1d22]">
@@ -229,7 +249,9 @@ export default function AutomationExplanation() {
                                                             key={item.name}
                                                             className="py-2.5 sm:py-3.5 flex items-center gap-3 text-xs sm:text-sm text-[#f4f4f5]"
                                                         >
-                                                            <Icon className="w-4 h-4 text-brand-green shrink-0" />
+                                                            <motion.span style={{ color: stage3IconColor }} className="shrink-0">
+                                                                <Icon className="w-4 h-4" />
+                                                            </motion.span>
                                                             <span>{item.name}</span>
                                                         </li>
                                                     );
@@ -242,11 +264,11 @@ export default function AutomationExplanation() {
                         </div>
                     </div>
 
-                    {/* Tighter scroll runway (145vh mobile / 155vh desktop) */}
-                    <div className="h-[145vh] lg:h-[155vh] pointer-events-none" />
+                    {/* Extended relaxed scroll runway (210vh mobile / 240vh desktop) */}
+                    <div className="h-[210vh] lg:h-[240vh] pointer-events-none" />
                 </>
             ) : (
-                <div className="h-[245vh] lg:h-[255vh]" />
+                <div className="h-[310vh] lg:h-[340vh]" />
             )}
         </section>
     );
