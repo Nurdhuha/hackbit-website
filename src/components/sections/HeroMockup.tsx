@@ -42,12 +42,12 @@ export default function HeroMockup({ scrollRef, scrollProgress }: HeroMockupProp
         setContextLost(true);
     }, []);
 
-    // Sweeps a feathered transparent edge upward from the bottom as scroll increases
-    const maskStopOpaque = useTransform(progress, [0, 0.2, 0.92], [86, 76, -24]);
-    const maskStopClear = useTransform(progress, [0, 0.2, 0.92], [100, 96, 2]);
+    // Holds full illustration through mid-scroll, then sweeps a feathered fade upward from the bottom
+    const maskStopOpaque = useTransform(progress, [0, 0.42, 0.98], [88, 72, -16]);
+    const maskStopClear = useTransform(progress, [0, 0.42, 0.98], [100, 96, 6]);
     const bottomFadeMask = useMotionTemplate`linear-gradient(to bottom, rgba(0,0,0,1) ${maskStopOpaque}%, rgba(0,0,0,0) ${maskStopClear}%)`;
 
-    const overlayOpacity = useTransform(progress, [0, 0.78, 0.98], [1, 1, 0]);
+    const overlayOpacity = useTransform(progress, [0, 0.85, 1], [1, 1, 0]);
 
     if (!webglEnabled || contextLost) {
         return (

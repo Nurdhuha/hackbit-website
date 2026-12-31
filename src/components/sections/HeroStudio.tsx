@@ -79,7 +79,7 @@ export default function HeroStudio() {
     return (
         <section
             ref={heroRef}
-            className="relative min-h-svh flex items-start lg:items-center justify-center pt-20 pb-8 sm:pt-24 sm:pb-12 lg:py-0 bg-transparent"
+            className="relative min-h-svh flex items-start lg:items-center justify-center pt-28 pb-10 sm:pt-32 sm:pb-14 lg:py-0 bg-transparent"
             style={{ perspective: "1200px" }}
         >
             {/* Soft luxury radial halo (fully feathered inside box to avoid hard edges) */}
@@ -104,10 +104,10 @@ export default function HeroStudio() {
                             pointerEvents: copyPointerEvents,
                             transformStyle: "preserve-3d",
                         }}
-                        className="relative z-20 lg:col-span-6 min-w-0 text-left"
+                        className="relative z-20 lg:col-span-6 min-w-0 px-2 sm:px-0 text-left"
                     >
                         <motion.h1
-                            className="font-display text-[clamp(2.2rem,9vw,2.85rem)] sm:text-[3.35rem] lg:text-[3.6rem] xl:text-[4.25rem] font-semibold tracking-[-0.04em] text-[#f4f4f5] mb-4 sm:mb-6 leading-[0.99] sm:leading-[0.98] xl:leading-[1.0] text-balance tabular-nums"
+                            className="font-display text-[clamp(2.05rem,8.4vw,2.85rem)] sm:text-[3.35rem] lg:text-[3.6rem] xl:text-[4.25rem] font-semibold tracking-[-0.04em] text-[#f4f4f5] mb-4 sm:mb-6 leading-[1.01] sm:leading-[0.98] xl:leading-[1.0] text-balance tabular-nums"
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
