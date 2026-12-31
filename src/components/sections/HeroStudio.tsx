@@ -82,13 +82,13 @@ export default function HeroStudio() {
             className="relative min-h-svh flex items-center justify-center pt-20 pb-14 sm:pt-24 sm:pb-12 bg-transparent"
             style={{ perspective: "1200px" }}
         >
-            {/* Soft luxury radial halo behind the right Hero column */}
+            {/* Soft luxury radial halo (fully feathered inside box to avoid hard edges) */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[78vw] max-w-[880px] aspect-square opacity-85"
+                className="pointer-events-none absolute left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-0 top-1/2 -translate-y-1/2 w-[92vw] max-w-[920px] aspect-square opacity-85"
                 style={{
                     background:
-                        "radial-gradient(circle at 58% 50%, rgba(118, 253, 15, 0.09), transparent 62%)",
+                        "radial-gradient(circle at 50% 50%, rgba(118, 253, 15, 0.085), transparent 64%)",
                 }}
             />
 
@@ -161,7 +161,7 @@ export default function HeroStudio() {
                                 variant="outline"
                                 className="w-full max-w-xs sm:max-w-none sm:w-auto border-[#272a30] text-[#f4f4f5] hover:border-brand-green/60 hover:text-brand-green active:scale-[0.98]"
                             >
-                                {dict.global.ctas.liveDemo}
+                                {dict.global.ctas.howItWorks}
                             </Button>
                         </motion.div>
                     </motion.div>

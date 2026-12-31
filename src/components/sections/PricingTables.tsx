@@ -35,10 +35,10 @@ export default function PricingTables() {
         >
             <Container>
                 <motion.div
-                    initial={{ clipPath: "inset(100% 0% 0% 0%)", y: 28 }}
+                    initial={{ clipPath: "inset(100% 0% 0% 0%)", y: 24 }}
                     whileInView={{ clipPath: "inset(0% 0% 0% 0%)", y: 0 }}
-                    viewport={{ once: true, margin: "-60px" }}
-                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     className="text-center max-w-2xl mx-auto mb-10 sm:mb-14"
                 >
                     <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#f4f4f5] mb-3 text-balance">

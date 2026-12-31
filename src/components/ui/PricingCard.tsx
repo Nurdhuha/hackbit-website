@@ -56,14 +56,14 @@ export default function PricingCard({
             {highlight && (
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl border-beam"
+                    className="pointer-events-none absolute inset-0 rounded-2xl border-beam"
                 />
             )}
 
             {/* Pointer-tracking surface spotlight without React re-renders */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 style={{
                     background:
                         "radial-gradient(420px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(118, 253, 15, 0.08), transparent 70%)",
@@ -127,10 +127,10 @@ export default function PricingCard({
                 {features.map((feature, i) => (
                     <motion.li
                         key={i}
-                        initial={{ opacity: 0, x: -22, clipPath: "inset(0% 100% 0% 0%)" }}
-                        whileInView={{ opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)" }}
-                        viewport={{ once: true, margin: "-40px" }}
-                        transition={{ duration: 0.48, delay: i * 0.055, ease: [0.22, 1, 0.36, 1] }}
+                        initial={{ opacity: 0, x: -16 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, amount: "some" }}
+                        transition={{ duration: 0.38, delay: i * 0.045, ease: [0.22, 1, 0.36, 1] }}
                         className="flex items-start gap-2.5 sm:gap-3 text-xs sm:text-sm text-neutral-300"
                     >
                         <div

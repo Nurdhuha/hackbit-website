@@ -5,8 +5,7 @@ export interface StudioDictionary {
         whatsappMessage: string;
         ctas: {
             consultation: string;
-            liveDemo: string;
-            contact: string;
+            howItWorks: string;
         };
     };
     floatingWa: {
@@ -23,30 +22,6 @@ export interface StudioDictionary {
         highlightWords: string[];
         subheadline: string;
     };
-    mockup: {
-        headerTitle: string;
-        statusLabel: string;
-        sampleBadge: string;
-        efficiencyLabel: string;
-        inputEdgeLabel: string;
-        outputEdgeLabel: string;
-        compression: {
-            eyebrow: string;
-            fromCount: string;
-            toCount: string;
-            unit: string;
-            manualLabel: string;
-            manualSteps: string[];
-            automatedLabel: string;
-            automatedSummary: string;
-        };
-        metrics: { label: string; value: number; time: string; color: string }[];
-        badges: {
-            active: { label: string; value: string };
-            automated: { label: string; value: string };
-            accuracy: { label: string; value: string };
-        };
-    };
     techStack: {
         eyebrow: string;
         subtitle: string;
@@ -54,7 +29,6 @@ export interface StudioDictionary {
     problem: {
         ctaButton: string;
         jumpToLabel: string;
-        manualStamp: string;
         costStat: string;
         manualQueue: {
             header: string;
@@ -92,7 +66,6 @@ export interface StudioDictionary {
         startingLabel: string;
         apiCostNote: string;
         perProjectSuffix: string;
-        selectButtonPrefix: string;
         ctaLabel: string;
         ctaNote: string;
         whatsappTemplate: string;
@@ -109,11 +82,11 @@ export interface StudioDictionary {
     preview: {
         badge: string;
         title: string;
-        subtitle: string;
-        caption: string;
+        chaosLabel: string;
+        flowLabel: string;
         steps: {
-            id: "chat" | "check" | "done";
-            number: string;
+            id: "intake" | "process" | "ready";
+            index: string;
             title: string;
             description: string;
         }[];

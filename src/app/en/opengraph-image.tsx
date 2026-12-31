@@ -112,7 +112,7 @@ export default async function OpenGraphImage() {
                         <span style={{ color: "#76fd0f" }}>Run Operations 24/7.</span>
                     </div>
                     <div style={{ fontSize: "26px", color: "#b0b0ba", lineHeight: 1.45, maxWidth: "820px" }}>
-                        Custom automation across WhatsApp, spreadsheets, payment proofs, and internal dashboards.
+                        Custom automation across WhatsApp, Google Sheets, payment proofs, and internal dashboards.
                     </div>
                 </div>
 
@@ -127,7 +127,7 @@ export default async function OpenGraphImage() {
                         color: "#a1a1aa",
                     }}
                 >
-                    <span>Starting from $300 / project</span>
+                    <span>Starting from $300/project</span>
                     <span>Surabaya, Indonesia · Remote Worldwide</span>
                 </div>
             </div>

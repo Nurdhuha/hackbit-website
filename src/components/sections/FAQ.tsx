@@ -19,10 +19,10 @@ export default function FAQ() {
             <Container>
                 <div className="grid lg:grid-cols-12 gap-10 lg:gap-12">
                     <motion.div
-                        initial={{ clipPath: "inset(100% 0% 0% 0%)", y: 28 }}
+                        initial={{ clipPath: "inset(100% 0% 0% 0%)", y: 24 }}
                         whileInView={{ clipPath: "inset(0% 0% 0% 0%)", y: 0 }}
-                        viewport={{ once: true, margin: "-60px" }}
-                        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                        viewport={{ once: true, amount: "some" }}
+                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                         className="lg:col-span-4 min-w-0"
                     >
                         <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#f4f4f5] mb-3 text-balance">
@@ -37,8 +37,8 @@ export default function FAQ() {
                         <motion.div
                             initial={{ scaleX: 0 }}
                             whileInView={{ scaleX: 1 }}
-                            viewport={{ once: true, margin: "-40px" }}
-                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                            viewport={{ once: true, amount: "some" }}
+                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                             className="h-px w-full bg-[#202226] origin-left"
                         />
                         {dict.faq.items.map((item, idx) => {
@@ -46,10 +46,10 @@ export default function FAQ() {
                             return (
                                 <motion.div
                                     key={item.question}
-                                    initial={{ opacity: 0, y: 22 }}
+                                    initial={{ opacity: 0, y: 18 }}
                                     whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true, margin: "-30px" }}
-                                    transition={{ duration: 0.45, delay: idx * 0.055, ease: [0.22, 1, 0.36, 1] }}
+                                    viewport={{ once: true, amount: "some" }}
+                                    transition={{ duration: 0.38, delay: idx * 0.045, ease: [0.22, 1, 0.36, 1] }}
                                     className="group relative"
                                 >
                                     <button
@@ -91,8 +91,8 @@ export default function FAQ() {
                                     <motion.div
                                         initial={{ scaleX: 0 }}
                                         whileInView={{ scaleX: 1 }}
-                                        viewport={{ once: true, margin: "-30px" }}
-                                        transition={{ duration: 0.65, delay: 0.08 + idx * 0.055, ease: [0.22, 1, 0.36, 1] }}
+                                        viewport={{ once: true, amount: "some" }}
+                                        transition={{ duration: 0.55, delay: 0.05 + idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
                                         className="h-px w-full bg-[#202226] origin-left"
                                     />
                                 </motion.div>

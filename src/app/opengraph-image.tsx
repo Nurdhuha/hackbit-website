@@ -108,11 +108,11 @@ export default async function OpenGraphImage() {
                             letterSpacing: "-0.03em",
                         }}
                     >
-                        <span>Hentikan Kerja Manual Berulang.</span>
-                        <span style={{ color: "#76fd0f" }}>Biarkan Sistem Bekerja 24/7.</span>
+                        <span>Pangkas Kerja Manual.</span>
+                        <span style={{ color: "#76fd0f" }}>Biar Sistem Jalan 24/7.</span>
                     </div>
                     <div style={{ fontSize: "26px", color: "#b0b0ba", lineHeight: 1.45, maxWidth: "820px" }}>
-                        Otomasi WhatsApp, Google Sheets, bukti transfer, dan dashboard operasional sesuai proses tim Anda.
+                        Otomasi WhatsApp, Google Sheets, bukti transfer, dan dashboard kerja sesuai proses tim Anda.
                     </div>
                 </div>
 
@@ -127,7 +127,7 @@ export default async function OpenGraphImage() {
                         color: "#a1a1aa",
                     }}
                 >
-                    <span>Mulai dari Rp 4,9 juta / proyek</span>
+                    <span>Mulai dari Rp 4,9 juta/proyek</span>
                     <span>Surabaya · Melayani seluruh Indonesia</span>
                 </div>
             </div>

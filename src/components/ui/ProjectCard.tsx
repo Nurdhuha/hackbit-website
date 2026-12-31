@@ -21,7 +21,7 @@ export default function ProjectCard({ title, description, image, demoUrl, featur
                     <div className="w-2 h-2 rounded-full bg-green-500/80" />
                     <div className="ml-3 flex-1 h-4 bg-neutral-900/80 rounded-full flex items-center px-2 text-[8px] text-neutral-500 font-mono">
                         <span className="text-brand-green mr-1">●</span>
-                        {demoUrl ? new URL(demoUrl).hostname : "hackbit.studio"}
+                        {demoUrl ? new URL(demoUrl).hostname : "hackbitstudio.com"}
                     </div>
                 </div>
 

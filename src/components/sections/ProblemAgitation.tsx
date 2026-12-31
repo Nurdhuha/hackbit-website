@@ -445,9 +445,9 @@ export default function ProblemAgitation() {
                         <DynamicBackground scrollYProgress={scrollYProgress} />
 
                         <Container className="h-full w-full flex items-center">
-                            <div className="relative w-full h-[76vh] sm:h-[64vh] lg:h-[70vh] flex items-center sm:pl-12 lg:pl-16">
+                            <div className="relative w-full h-[76vh] sm:h-[64vh] lg:h-[70vh] flex items-center lg:pl-16">
                                 {/* Vertical Dot Rail with continuous scrubbed fill */}
-                                <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden sm:flex flex-col items-center gap-4 z-20">
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-4 z-20">
                                     <span aria-hidden="true" className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-px bg-[#202226]" />
                                     <motion.span
                                         aria-hidden="true"

@@ -7,8 +7,7 @@ export const enDictionary: StudioDictionary = {
         whatsappMessage: "Hello Hackbit Studio, I would like to consult about business automation solutions.",
         ctas: {
             consultation: "Free Consultation",
-            liveDemo: "See How It Works",
-            contact: "Contact Us",
+            howItWorks: "See How It Works",
         },
     },
     floatingWa: {
@@ -28,35 +27,7 @@ export const enDictionary: StudioDictionary = {
         headline: "Cut Repetitive Manual Work. Run Operations 24/7.",
         highlightWords: ["Manual", "Work.", "24/7."],
         subheadline:
-            "Stop wasting staff hours copying data, answering routine messages, and building manual reports. We automate workflows across WhatsApp, spreadsheets, and your internal tools.",
-    },
-    mockup: {
-        headerTitle: "Automation Flow",
-        statusLabel: "Live",
-        sampleBadge: "Sample",
-        efficiencyLabel: "Efficiency",
-        inputEdgeLabel: "Input: Chats & Data",
-        outputEdgeLabel: "Output: Synced & Sent",
-        compression: {
-            eyebrow: "Client Process",
-            fromCount: "5",
-            toCount: "1",
-            unit: "step",
-            manualLabel: "Manual",
-            manualSteps: ["Reply", "Log", "Check", "Enter", "Send"],
-            automatedLabel: "Automated",
-            automatedSummary: "One automated flow running 24/7",
-        },
-        metrics: [
-            { label: "TASKS", value: 0.9, time: "12k+", color: "#76fd0f" },
-            { label: "HOURS", value: 0.75, time: "140h+", color: "#3ddb1a" },
-            { label: "ERROR", value: 0.05, time: "0.1%", color: "#22c55e" },
-        ],
-        badges: {
-            active: { label: "Uptime", value: "24/7/365" },
-            automated: { label: "Tasks Automated", value: "12k+" },
-            accuracy: { label: "Accuracy", value: "99.9%" },
-        },
+            "Stop wasting staff hours copying data, answering routine messages, and building manual reports. We automate workflows across WhatsApp, Google Sheets, and your internal tools.",
     },
     techStack: {
         eyebrow: "Built With",
@@ -65,7 +36,6 @@ export const enDictionary: StudioDictionary = {
     problem: {
         ctaButton: "View Pricing",
         jumpToLabel: "Jump to",
-        manualStamp: "TOO\nSLOW",
         costStat: "LOST",
         manualQueue: {
             header: "Manual Work Queue",
@@ -73,7 +43,7 @@ export const enDictionary: StudioDictionary = {
             items: [
                 { label: "Copy orders from WhatsApp", tag: "Manual" },
                 { label: "Verify payment screenshots", tag: "Delayed" },
-                { label: "Update weekly spreadsheets", tag: "Pending" },
+                { label: "Update reports in Google Sheets", tag: "Pending" },
             ],
         },
         chapters: [
@@ -84,7 +54,6 @@ export const enDictionary: StudioDictionary = {
                 title: "Your team loses hours to manual data entry and repeat replies.",
                 sub: "Staff spend hours each day moving data between apps, answering the same questions, and assembling manual reports.",
                 visual: "loading-error",
-                visualBadge: "MANUAL PROCESS\nOVERLOAD",
             },
             {
                 id: "cost",
@@ -100,7 +69,7 @@ export const enDictionary: StudioDictionary = {
                 label: "THE WAY OUT",
                 theme: "green",
                 title: "Automated workflows running 24/7.",
-                sub: "Hackbit connects your tools to sync leads, trigger updates, and handle routine customer chats with AI around the clock.",
+                sub: "Hackbit Studio connects your tools to sync leads, trigger updates, and handle routine customer chats with AI around the clock.",
                 visual: "comparison-table",
             },
         ],
@@ -131,15 +100,40 @@ export const enDictionary: StudioDictionary = {
             { name: "Automated Invoices", icon: "file", color: "text-red-400" },
         ],
     },
+    preview: {
+        badge: "Example Flow",
+        title: "From Chaos to Flow.",
+        chaosLabel: "MANUAL INPUT",
+        flowLabel: "AUTOMATED FLOW",
+        steps: [
+            {
+                id: "intake",
+                index: "01",
+                title: "Incoming Messages",
+                description: "Chats, forms, and payment proofs enter through one channel.",
+            },
+            {
+                id: "process",
+                index: "02",
+                title: "Automated Processing",
+                description: "The system sorts, validates, and organizes records with no copy-paste.",
+            },
+            {
+                id: "ready",
+                index: "03",
+                title: "Ready to Use",
+                description: "Dashboards update, invoices issue, and replies go out immediately.",
+            },
+        ],
+    },
     pricing: {
         headerTitle: "Pricing Built Around Your Scope",
-        headerSubtitle: "Custom workflows sized to your tools, transaction volume, and team process.",
+        headerSubtitle: "You receive a fixed quote after a brief call mapping your team requirements.",
         customPriceLabel: "Custom",
         startingLabel: "Starting from",
         apiCostNote: "API & hosting billed separately",
         perProjectSuffix: "/project",
-        selectButtonPrefix: "Select",
-        ctaLabel: "Start Consultation",
+        ctaLabel: "Free Consultation",
         ctaNote: "Direct WhatsApp discussion, no commitment.",
         whatsappTemplate: "Hello Hackbit Studio, I would like to consult regarding the {planName} package.",
         plans: [
@@ -147,7 +141,7 @@ export const enDictionary: StudioDictionary = {
                 name: "Custom Business Automation",
                 price: "$300",
                 description:
-                    "Custom workflows designed for your tools, transaction volume, and team process.",
+                    "Includes workflow design, app integrations, end-to-end testing, and team onboarding at launch.",
                 features: [
                     "Custom Dashboard & Admin Panel",
                     "AI Assistants for Chat & Data Triage",
@@ -159,32 +153,6 @@ export const enDictionary: StudioDictionary = {
                 highlight: true,
                 badge: "Custom Scope",
                 isPromo: false,
-            },
-        ],
-    },
-    preview: {
-        badge: "Live Example",
-        title: "From Chat to Done",
-        subtitle: "A quick look at what happens when an order hits your WhatsApp.",
-        caption: "Illustrative example · No manual replies or spreadsheets",
-        steps: [
-            {
-                id: "chat",
-                number: "1",
-                title: "Customer Chats",
-                description: "A buyer sends an order and $25 transfer proof on WhatsApp.",
-            },
-            {
-                id: "check",
-                number: "2",
-                title: "Checked Automatically",
-                description: "The system reads the amount and confirms the payment matches.",
-            },
-            {
-                id: "done",
-                number: "3",
-                title: "Logged & Sent",
-                description: "Your report updates, and the reply and receipt go out automatically.",
             },
         ],
     },
@@ -201,12 +169,12 @@ export const enDictionary: StudioDictionary = {
                 answer: "Most builds take 2 weeks to 2 months from scoping to launch, depending on workflow complexity and integration count.",
             },
             {
-                question: "Which workflows can you automate?",
+                question: "Which workflows can I automate?",
                 answer: "You can automate CRM lead routing, inventory updates, financial reports, invoice creation, and AI-assisted customer support.",
             },
             {
-                question: "How do you protect business data?",
-                answer: "We encrypt data in transit and at rest, restrict access by role, and store API credentials in isolated server environments.",
+                question: "How is my business data protected?",
+                answer: "We encrypt data in transit and at rest, restrict access by role, and store API credentials in isolated project server environments.",
             },
             {
                 question: "How is pricing calculated?",
@@ -214,12 +182,12 @@ export const enDictionary: StudioDictionary = {
             },
             {
                 question: "Does my team need coding skills?",
-                answer: "No coding skills required. Your team uses a straightforward dashboard while integrations and AI logic run on our servers.",
+                answer: "No coding skills required. Your team uses a straightforward dashboard while integrations and AI logic run in an isolated project server environment.",
             },
         ],
     },
     footer: {
-        tagline: "We build automation systems and business websites that cut manual work for your team.",
+        tagline: "We build business automation systems that cut manual work for your team.",
         quickLinksTitle: "Navigation",
         contactTitle: "Contact",
         email: "hackbitstudio@gmail.com",
@@ -238,7 +206,7 @@ export const enDictionary: StudioDictionary = {
         sections: [
             {
                 heading: "1. Information We Receive",
-                body: "When you reach out via WhatsApp or email, we receive only the details you choose to share such as your name, company name, phone number, email address, and workflow requirements.",
+                body: "When you reach out via WhatsApp or email, we receive only the details you choose to share such as your name, company name, phone number, email address, and workflow requirements. This website uses no ad-tracking forms.",
             },
             {
                 heading: "2. How We Use Information",
@@ -246,7 +214,7 @@ export const enDictionary: StudioDictionary = {
             },
             {
                 heading: "3. Security & Storage",
-                body: "Production builds store API credentials in isolated server environments, encrypt traffic over HTTPS, and apply role-based access controls. We never sell client data or share it outside approved infrastructure providers.",
+                body: "Production builds store API credentials in isolated project server environments, encrypt traffic over HTTPS, and apply role-based access controls. We never sell client data or share it outside approved infrastructure providers.",
             },
             {
                 heading: "4. Access & Deletion Requests",
