@@ -24,7 +24,6 @@ export const idDictionary: StudioDictionary = {
         closeMenuLabel: "Tutup menu navigasi",
     },
     hero: {
-        eyebrow: "Otomasi Bisnis",
         headline: "Pangkas Kerja Manual. Biar Sistem Jalan 24/7.",
         highlightWords: ["24/7."],
         subheadline:

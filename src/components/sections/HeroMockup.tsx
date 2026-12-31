@@ -2,7 +2,7 @@
 
 import { useCallback, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
-import { motion, MotionValue, useMotionValue, useTransform } from "framer-motion";
+import { motion, MotionValue, useMotionTemplate, useMotionValue, useTransform } from "framer-motion";
 import { canRunHardwareWebGL } from "@/lib/webgl";
 import HeroVisualFallback from "@/components/three/HeroVisualFallback";
 
@@ -22,13 +22,15 @@ interface HeroMockupProps {
 }
 
 /**
- * Full-viewport fixed WebGL ribbon overlay so zooming on scroll expands freely
- * across the entire screen with zero rectangular canvas boundaries.
- * Fades cleanly into obsidian before Problem Agitation takes over.
+ * Full-viewport fixed WebGL aperture overlay so zooming on scroll expands freely
+ * across the viewport. Dissolves upward from the bottom edge via a scroll-driven
+ * gradient mask so strands never cut harshly against the viewport bottom or
+ * Problem Agitation entering below.
  */
 export default function HeroMockup({ scrollRef, scrollProgress }: HeroMockupProps) {
     const [contextLost, setContextLost] = useState(false);
     const defaultProgress = useMotionValue(0);
+    const progress = scrollProgress ?? defaultProgress;
 
     const webglEnabled = useSyncExternalStore(
         emptySubscribe,
@@ -40,11 +42,12 @@ export default function HeroMockup({ scrollRef, scrollProgress }: HeroMockupProp
         setContextLost(true);
     }, []);
 
-    const overlayOpacity = useTransform(
-        scrollProgress ?? defaultProgress,
-        [0, 0.58, 0.96],
-        [1, 0.92, 0]
-    );
+    // Sweeps a feathered transparent edge upward from the bottom as scroll increases
+    const maskStopOpaque = useTransform(progress, [0, 0.2, 0.92], [86, 76, -24]);
+    const maskStopClear = useTransform(progress, [0, 0.2, 0.92], [100, 96, 2]);
+    const bottomFadeMask = useMotionTemplate`linear-gradient(to bottom, rgba(0,0,0,1) ${maskStopOpaque}%, rgba(0,0,0,0) ${maskStopClear}%)`;
+
+    const overlayOpacity = useTransform(progress, [0, 0.78, 0.98], [1, 1, 0]);
 
     if (!webglEnabled || contextLost) {
         return (
@@ -62,9 +65,13 @@ export default function HeroMockup({ scrollRef, scrollProgress }: HeroMockupProp
                 aria-hidden="true"
             />
 
-            {/* Unbounded full-viewport 3D canvas layer (pointer-events: none) */}
+            {/* Unbounded full-viewport 3D canvas layer with smooth bottom-up fade mask */}
             <motion.div
-                style={{ opacity: overlayOpacity }}
+                style={{
+                    opacity: overlayOpacity,
+                    maskImage: bottomFadeMask,
+                    WebkitMaskImage: bottomFadeMask,
+                }}
                 className="fixed inset-0 z-10 pointer-events-none"
                 aria-hidden="true"
             >

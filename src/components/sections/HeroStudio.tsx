@@ -106,16 +106,6 @@ export default function HeroStudio() {
                         }}
                         className="relative z-20 lg:col-span-6 min-w-0 text-left"
                     >
-                        <motion.div
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                            className="inline-flex items-center gap-2 mb-4 sm:mb-5 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#a1a1aa]"
-                        >
-                            <span className="w-1.5 h-1.5 rounded-full bg-brand-green shrink-0" />
-                            <span>{dict.hero.eyebrow}</span>
-                        </motion.div>
-
                         <motion.h1
                             className="font-display text-[clamp(2.2rem,9vw,2.85rem)] sm:text-[3.35rem] lg:text-[3.6rem] xl:text-[4.25rem] font-semibold tracking-[-0.04em] text-[#f4f4f5] mb-4 sm:mb-6 leading-[0.99] sm:leading-[0.98] xl:leading-[1.0] text-balance tabular-nums"
                             variants={containerVariants}
@@ -148,7 +138,7 @@ export default function HeroStudio() {
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-[0.9375rem] sm:text-[1.0625rem] text-[#b0b0ba] mb-5 sm:mb-8 max-w-[46ch] leading-[1.6] tracking-[-0.005em]"
+                            className="text-[0.8125rem] sm:text-[0.9375rem] lg:text-[0.975rem] text-[#b0b0ba] mb-5 sm:mb-8 max-w-[46ch] leading-[1.62] tracking-[-0.005em]"
                         >
                             {dict.hero.subheadline}
                         </motion.p>

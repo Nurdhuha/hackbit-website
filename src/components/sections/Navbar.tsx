@@ -17,13 +17,25 @@ const compactNavSubscribe = (cb: () => void) => {
 
 function isInsidePinnedScrollSection(): boolean {
     const sections = document.querySelectorAll<HTMLElement>('[data-hide-navbar="true"]');
+    if (sections.length === 0) return false;
+
+    const navZoneTop = 0;
+    const navZoneBottom = 96;
+
+    // Treat consecutive pinned sections as one gap-free hide zone so scrolling
+    // up across their shared seam never flashes the navbar back into view.
+    let minTop = Infinity;
+    let maxBottom = -Infinity;
     for (const section of sections) {
         const rect = section.getBoundingClientRect();
-        if (rect.top <= 48 && rect.bottom >= 80) {
+        if (rect.top <= navZoneBottom && rect.bottom >= navZoneTop) {
             return true;
         }
+        if (rect.top < minTop) minTop = rect.top;
+        if (rect.bottom > maxBottom) maxBottom = rect.bottom;
     }
-    return false;
+
+    return minTop <= navZoneBottom && maxBottom >= navZoneTop;
 }
 
 export default function Navbar() {

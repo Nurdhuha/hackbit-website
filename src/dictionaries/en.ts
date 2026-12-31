@@ -24,7 +24,6 @@ export const enDictionary: StudioDictionary = {
         closeMenuLabel: "Close navigation menu",
     },
     hero: {
-        eyebrow: "Business Automation",
         headline: "Cut Repetitive Manual Work. Run Operations 24/7.",
         highlightWords: ["24/7."],
         subheadline:
